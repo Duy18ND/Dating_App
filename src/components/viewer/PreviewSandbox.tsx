@@ -8,6 +8,7 @@ import { TEMPLATES } from "@/lib/templates";
 import { cn } from "@/lib/utils";
 import {
   EFFECT_CATALOG,
+  pickable,
   randomWebStyle,
   resolveWebStyle,
   WEB_THEME_LIST,
@@ -191,7 +192,7 @@ export function PreviewSandbox({
 
             <PillRow
               label="Mở thư (bấm ↺ bên dưới để xem lại)"
-              options={EFFECT_CATALOG.open}
+              options={pickable(EFFECT_CATALOG.open)}
               value={resolved.open}
               onChange={(open) => {
                 setStyle((prev) => ({ ...prev, open }));
@@ -201,42 +202,42 @@ export function PreviewSandbox({
 
             <PillRow
               label="Chữ xuất hiện"
-              options={EFFECT_CATALOG.textReveal}
+              options={pickable(EFFECT_CATALOG.textReveal)}
               value={resolved.textReveal}
               onChange={(textReveal) => setStyle((prev) => ({ ...prev, textReveal }))}
             />
 
             <PillRow
               label="Ảnh kỷ niệm"
-              options={EFFECT_CATALOG.photo}
+              options={pickable(EFFECT_CATALOG.photo)}
               value={resolved.photo}
               onChange={(photo) => setStyle((prev) => ({ ...prev, photo }))}
             />
 
             <PillRow
               label="Hiệu ứng hạt nền"
-              options={EFFECT_CATALOG.particle}
+              options={pickable(EFFECT_CATALOG.particle)}
               value={resolved.particle}
               onChange={(particle) => setStyle((prev) => ({ ...prev, particle }))}
             />
 
             <PillRow
               label="Con số"
-              options={EFFECT_CATALOG.counter}
+              options={pickable(EFFECT_CATALOG.counter)}
               value={resolved.counter}
               onChange={(counter) => setStyle((prev) => ({ ...prev, counter }))}
             />
 
             <PillRow
               label="Khi bấm Đồng ý"
-              options={EFFECT_CATALOG.celebrate}
+              options={pickable(EFFECT_CATALOG.celebrate)}
               value={resolved.celebrate}
               onChange={(celebrate) => setStyle((prev) => ({ ...prev, celebrate }))}
             />
 
             <PillRow
               label="Độ sôi động"
-              options={EFFECT_CATALOG.intensity}
+              options={pickable(EFFECT_CATALOG.intensity)}
               value={resolved.intensity}
               onChange={(intensity) => setStyle((prev) => ({ ...prev, intensity }))}
             />

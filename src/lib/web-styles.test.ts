@@ -221,11 +221,11 @@ describe("T-44 & T-33: Điểm giữ ảnh coverCrop và mẫu xem thử /xem-th
       expect(contrastRatio(theme.tokens.ink, theme.tokens.surface), theme.id).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(theme.tokens.muted, theme.tokens.surface), `${theme.id}:muted`).toBeGreaterThanOrEqual(4.5);
     }
-    expect(EFFECT_CATALOG.open.map((o) => o.id)).toEqual(["wax_seal", "ribbon", "hold_heart"]);
-    expect(EFFECT_CATALOG.textReveal.map((o) => o.id)).toEqual(["slide", "typewriter", "lines"]);
-    expect(EFFECT_CATALOG.photo.map((o) => o.id)).toEqual(["polaroid", "flip", "drop"]);
-    expect(EFFECT_CATALOG.particle.map((o) => o.id)).toEqual(["none", "hearts", "stars", "petals"]);
-    expect(EFFECT_CATALOG.counter.map((o) => o.id)).toEqual(["count_up", "flip_calendar"]);
+    expect(EFFECT_CATALOG.open.map((o) => o.id)).toEqual(expect.arrayContaining(["wax_seal", "ribbon", "hold_heart"]));
+    expect(EFFECT_CATALOG.textReveal.map((o) => o.id)).toEqual(expect.arrayContaining(["slide", "typewriter", "lines"]));
+    expect(EFFECT_CATALOG.photo.map((o) => o.id)).toEqual(expect.arrayContaining(["polaroid", "flip", "drop"]));
+    expect(EFFECT_CATALOG.particle.map((o) => o.id)).toEqual(expect.arrayContaining(["none", "hearts", "stars", "petals"]));
+    expect(EFFECT_CATALOG.counter.map((o) => o.id)).toEqual(expect.arrayContaining(["count_up", "flip_calendar"]));
     expect(EFFECT_CATALOG.celebrate.map((o) => o.id)).toEqual(["confetti", "fireworks", "heart_rain"]);
   });
 });

@@ -231,9 +231,18 @@ export const DEFAULT_THEME_BY_TEMPLATE: Record<TemplateType, WebThemeId> = {
 export interface EffectOption<T extends string> {
   id: T;
   label: string;
+  /**
+   * false: đã có trong dữ liệu (FR-20) nhưng trang người nhận chưa vẽ được. Không hiện trong ô chọn
+   * và không được Ngẫu nhiên chọn, cho tới khi task hiển thị bật lại (T-63, T-64).
+   */
+  ready?: boolean;
 }
 
-/** Danh mục các lựa chọn hiệu ứng đợt 1 (FR-15). */
+/** Lựa chọn người dùng được chọn (bỏ các giá trị chưa vẽ được). */
+export const pickable = <T extends string>(options: readonly EffectOption<T>[]): EffectOption<T>[] =>
+  options.filter((option) => option.ready !== false);
+
+/** Danh mục lựa chọn hiệu ứng: đợt 1 (FR-15) và đợt 2 (FR-20). Mỗi giá trị enum phải có ở đây. */
 export const EFFECT_CATALOG: {
   intensity: EffectOption<WebIntensity>[];
   open: EffectOption<WebOpenEffect>[];
@@ -253,26 +262,33 @@ export const EFFECT_CATALOG: {
     { id: "wax_seal", label: "Bóc dấu sáp" },
     { id: "ribbon", label: "Kéo nơ" },
     { id: "hold_heart", label: "Nhấn giữ tim" },
+    { id: "tear", label: "Vuốt xé mép phong bì" },
   ],
   textReveal: [
     { id: "slide", label: "Trượt nhẹ" },
     { id: "typewriter", label: "Gõ từng chữ" },
     { id: "lines", label: "Hiện từng dòng" },
+    { id: "fade", label: "Mờ rồi rõ", ready: false },
   ],
   photo: [
     { id: "polaroid", label: "Polaroid nghiêng" },
     { id: "flip", label: "Lật xem lời nhắn" },
     { id: "drop", label: "Thả xuống bàn" },
+    { id: "filmstrip", label: "Dải phim ngang", ready: false },
   ],
   particle: [
     { id: "none", label: "Tắt" },
     { id: "hearts", label: "Tim bay" },
     { id: "stars", label: "Sao lấp lánh" },
     { id: "petals", label: "Cánh hoa" },
+    { id: "snow", label: "Tuyết rơi", ready: false },
+    { id: "fireflies", label: "Đom đóm", ready: false },
+    { id: "bubbles", label: "Bong bóng", ready: false },
   ],
   counter: [
     { id: "count_up", label: "Đếm tăng" },
     { id: "flip_calendar", label: "Lịch lật" },
+    { id: "ring", label: "Vòng tròn chạy", ready: false },
   ],
   celebrate: [
     { id: "confetti", label: "Hoa giấy" },
@@ -369,7 +385,7 @@ export function defaultWebStyle(templateType?: TemplateType): WebStyleConfig {
 
 const pick = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
 
-/** Gợi ý ngẫu nhiên một tổ hợp phong cách + hiệu ứng hợp nhau (FR-15). */
+/** Gợi ý ngẫu nhiên một tổ hợp phong cách + hiệu ứng (FR-15), kể cả băng rôn (AC-20.1). */
 export function randomWebStyle(
   current?: WebStyleConfig,
   allowedThemes?: WebThemeId[],
@@ -380,13 +396,14 @@ export function randomWebStyle(
   const theme = pick(others.length > 0 ? others : pool);
   return {
     theme,
-    intensity: pick(EFFECT_CATALOG.intensity).id,
-    open: pick(EFFECT_CATALOG.open).id,
-    textReveal: pick(EFFECT_CATALOG.textReveal).id,
-    photo: pick(EFFECT_CATALOG.photo).id,
-    particle: pick(EFFECT_CATALOG.particle).id,
-    counter: pick(EFFECT_CATALOG.counter).id,
-    celebrate: pick(EFFECT_CATALOG.celebrate).id,
+    intensity: pick(pickable(EFFECT_CATALOG.intensity)).id,
+    open: pick(pickable(EFFECT_CATALOG.open)).id,
+    textReveal: pick(pickable(EFFECT_CATALOG.textReveal)).id,
+    photo: pick(pickable(EFFECT_CATALOG.photo)).id,
+    particle: pick(pickable(EFFECT_CATALOG.particle)).id,
+    counter: pick(pickable(EFFECT_CATALOG.counter)).id,
+    celebrate: pick(pickable(EFFECT_CATALOG.celebrate)).id,
+    garland: pick(pickable(EFFECT_CATALOG.garland)).id,
   };
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Disc3, Gift, Heart } from "lucide-react";
+import { Disc3, Gift, Heart, Scissors } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { resolveAudioUrl } from "@/lib/audio-tracks";
 import { recordView } from "@/lib/client/api";
@@ -14,6 +14,8 @@ type Step = "sealed" | "opening" | "open";
 const OPEN_MS = 1650;
 const HOLD_MS = 850;
 const RIBBON_THRESHOLD = 72;
+/** Xé quá phần này của mép phong bì thì mở thư. */
+const TEAR_RATIO = 0.55;
 
 function MusicButton({ onToggle, playing }: { onToggle: () => void; playing: boolean }) {
   return (
@@ -58,7 +60,8 @@ export function LetterExperience({
   const openedRef = useRef(initialStep !== "sealed");
   const [playing, setPlaying] = useState(false);
 
-  // Trạng thái cho kiểu mở ribbon (kéo nơ) và hold_heart (nhấn giữ tim)
+  // Trạng thái cho kiểu mở ribbon (kéo nơ), tear (xé mép) và hold_heart (nhấn giữ tim).
+  // Kéo nơ và xé mép dùng chung: chỉ một kiểu mở được dùng cho mỗi thư.
   const [ribbonPull, setRibbonPull] = useState(0);
   const [dragging, setDragging] = useState(false);
   const ribbonStartX = useRef<number | null>(null);
@@ -70,6 +73,10 @@ export function LetterExperience({
   const [holdProgress, setHoldProgress] = useState(0);
   const holdTimer = useRef<number | null>(null);
   const holdStart = useRef<number>(0);
+  /** Bề ngang dải xé (px), đo lúc đặt ngón tay: xé quá TEAR_RATIO của dải thì mở. */
+  const [tearSpan, setTearSpan] = useState(1);
+  /** Bản đọc ngay trong sự kiện (state chưa kịp cập nhật ở lần di chuyển đầu tiên). */
+  const tearWidth = useRef(1);
 
   const resolvedStyle = resolveWebStyle(styleOverride ?? letter.web_config.style);
   const openMode = resolvedStyle.open;
@@ -342,6 +349,98 @@ export function LetterExperience({
               </>
             )}
 
+            {/* Kiểu mở 4: Vuốt xé mép phong bì (tear, FR-20). Vuốt ngang dọc mép trên; chạm, Enter
+                hoặc nút "bấm nhanh" mở ngay. Nhạc gọi trong pointerdown/click, gọi lại ở pointerup. */}
+            {openMode === "tear" && (
+              <button
+                type="button"
+                disabled={opening}
+                aria-label="Vuốt ngang dọc mép trên để xé phong bì, hoặc nhấn để mở thư"
+                onPointerDown={(event) => {
+                  if (opening) return;
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  tearWidth.current = event.currentTarget.getBoundingClientRect().width || 1;
+                  setTearSpan(tearWidth.current);
+                  ribbonStartX.current = event.clientX;
+                  ribbonMaxDrag.current = 0;
+                  setDragging(true);
+                  // Mở khóa nhạc ngay trong thao tác chạm (iOS), như kiểu giữ tim.
+                  startAudioSync();
+                }}
+                onPointerMove={(event) => {
+                  if (ribbonStartX.current === null || opening) return;
+                  const dx = Math.max(
+                    0,
+                    Math.min(tearWidth.current, event.clientX - ribbonStartX.current),
+                  );
+                  ribbonMaxDrag.current = Math.max(ribbonMaxDrag.current, dx);
+                  setRibbonPull(dx);
+                  if (dx >= tearWidth.current * TEAR_RATIO) {
+                    ribbonStartX.current = null;
+                    open(false);
+                  }
+                }}
+                onPointerUp={() => {
+                  ribbonStartX.current = null;
+                  setDragging(false);
+                  if (openedRef.current) resumeAudioOnRelease();
+                  else {
+                    setRibbonPull(0);
+                    // Vuốt dở rồi thả: chưa mở thì dừng nhạc vừa mở khóa.
+                    if (ribbonMaxDrag.current >= 12) audioRef.current?.pause();
+                  }
+                }}
+                onPointerCancel={() => {
+                  ribbonStartX.current = null;
+                  setDragging(false);
+                  if (!openedRef.current) {
+                    setRibbonPull(0);
+                    audioRef.current?.pause();
+                  }
+                }}
+                onClick={() => {
+                  // Bàn phím, trình đọc màn hình và chạm nhanh không vuốt: mở luôn.
+                  if (ribbonMaxDrag.current < 12) open();
+                  ribbonMaxDrag.current = 0;
+                }}
+                className="absolute inset-x-0 top-0 z-40 h-[22%] touch-none rounded-t-md select-none focus-visible:ring-4 focus-visible:ring-ring [-webkit-touch-callout:none]"
+              >
+                {/* Phần đã xé: nhấc lên và nghiêng nhẹ. Phần còn lại giữ nguyên trên phong bì. */}
+                <span
+                  aria-hidden
+                  className={cn(
+                    "pointer-events-none absolute inset-x-0 top-[18%] h-[38%] bg-[var(--envelope)] shadow-sm motion-reduce:transition-none",
+                    !dragging && "transition-[clip-path,transform,opacity] duration-300",
+                    opening && "-translate-y-6 -rotate-3 opacity-0",
+                  )}
+                  style={{
+                    clipPath: `inset(0 ${Math.max(0, 100 - (ribbonPull / tearSpan) * 100)}% 0 0)`,
+                    transform: ribbonPull > 0 && !opening ? "translateY(-5px) rotate(-1.5deg)" : undefined,
+                  }}
+                />
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-[4%] top-[38%] border-t-2 border-dashed"
+                  style={{ borderColor: sealBg, opacity: opening ? 0 : 0.85 }}
+                />
+                <span
+                  aria-hidden
+                  className={cn(
+                    "pointer-events-none absolute top-[38%] left-[4%] flex h-9 -translate-y-1/2 items-center gap-1 rounded-full px-3 text-xs font-semibold shadow-md",
+                    !dragging && "transition-[transform,opacity] duration-300",
+                    opening && "opacity-0",
+                  )}
+                  style={{
+                    backgroundColor: sealBg,
+                    color: sealInk,
+                    transform: `translate(${ribbonPull}px, -50%)`,
+                  }}
+                >
+                  <Scissors className="size-3.5" /> Xé
+                </span>
+              </button>
+            )}
+
             {/* Kiểu mở 3: Nhấn giữ tim (hold_heart) — có vòng tiến trình & phím bấm thay thế */}
             {openMode === "hold_heart" && (
               <button
@@ -404,6 +503,8 @@ export function LetterExperience({
             <p className="font-medium">
               {openMode === "ribbon"
                 ? "Kéo nơ sang phải (hoặc chạm) để mở thư"
+                : openMode === "tear"
+                  ? "Vuốt ngang dọc mép trên để xé phong bì (hoặc chạm)"
                 : openMode === "hold_heart"
                   ? "Nhấn giữ trái tim trong 1 giây để mở thư"
                   : "Chạm vào con dấu để mở thư"}

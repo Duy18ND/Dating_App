@@ -1,0 +1,344 @@
+[
+ {
+  "style": null,
+  "resolved": {
+   "theme": {
+    "id": "warm_letter",
+    "label": "Thư tay ấm áp",
+    "tagline": "Giấy kem Washi, mực nâu ấm và đỏ dấu sáp cổ điển",
+    "suggestedEnvelopeColor": "#DFC7A9",
+    "ready": true,
+    "tokens": {
+     "bg": "#F8F3EA",
+     "bgPattern": "radial-gradient(rgba(142, 36, 36, 0.045) 1px, transparent 0), linear-gradient(180deg, #FAF6EE 0%, #F2E8D8 100%)",
+     "bgSize": "22px 22px, auto",
+     "surface": "#FFFDF9",
+     "surfaceAlt": "#F3EADF",
+     "ink": "#2B2623",
+     "muted": "#6B6057",
+     "accent": "#8E2424",
+     "border": "#E6DACB",
+     "isDark": false,
+     "cardClass": "rounded-2xl border shadow-xs",
+     "badgeClass": "rounded-full border",
+     "photoFrameClass": "rounded-xl border shadow-xs"
+    },
+    "fonts": {
+     "heading": "Playfair Display",
+     "body": "Be Vietnam Pro",
+     "script": "Charm"
+    },
+    "defaults": {
+     "open": "wax_seal",
+     "textReveal": "slide",
+     "photo": "polaroid",
+     "particle": "petals",
+     "counter": "count_up",
+     "celebrate": "confetti"
+    }
+   },
+   "intensity": "medium",
+   "textScale": 1,
+   "accent": "#8E2424",
+   "accentInk": "#FFFFFF",
+   "headingFont": "Playfair Display",
+   "bodyFont": "Be Vietnam Pro",
+   "scriptFont": "Charm",
+   "open": "wax_seal",
+   "textReveal": "slide",
+   "photo": "polaroid",
+   "particle": "petals",
+   "counter": "count_up",
+   "celebrate": "confetti",
+   "garland": "none"
+  }
+ },
+ {
+  "style": {
+   "theme": "warm_letter",
+   "intensity": "medium"
+  },
+  "resolved": {
+   "theme": {
+    "id": "warm_letter",
+    "label": "Thư tay ấm áp",
+    "tagline": "Giấy kem Washi, mực nâu ấm và đỏ dấu sáp cổ điển",
+    "suggestedEnvelopeColor": "#DFC7A9",
+    "ready": true,
+    "tokens": {
+     "bg": "#F8F3EA",
+     "bgPattern": "radial-gradient(rgba(142, 36, 36, 0.045) 1px, transparent 0), linear-gradient(180deg, #FAF6EE 0%, #F2E8D8 100%)",
+     "bgSize": "22px 22px, auto",
+     "surface": "#FFFDF9",
+     "surfaceAlt": "#F3EADF",
+     "ink": "#2B2623",
+     "muted": "#6B6057",
+     "accent": "#8E2424",
+     "border": "#E6DACB",
+     "isDark": false,
+     "cardClass": "rounded-2xl border shadow-xs",
+     "badgeClass": "rounded-full border",
+     "photoFrameClass": "rounded-xl border shadow-xs"
+    },
+    "fonts": {
+     "heading": "Playfair Display",
+     "body": "Be Vietnam Pro",
+     "script": "Charm"
+    },
+    "defaults": {
+     "open": "wax_seal",
+     "textReveal": "slide",
+     "photo": "polaroid",
+     "particle": "petals",
+     "counter": "count_up",
+     "celebrate": "confetti"
+    }
+   },
+   "intensity": "medium",
+   "textScale": 1,
+   "accent": "#8E2424",
+   "accentInk": "#FFFFFF",
+   "headingFont": "Playfair Display",
+   "bodyFont": "Be Vietnam Pro",
+   "scriptFont": "Charm",
+   "open": "wax_seal",
+   "textReveal": "slide",
+   "photo": "polaroid",
+   "particle": "petals",
+   "counter": "count_up",
+   "celebrate": "confetti",
+   "garland": "none"
+  }
+ },
+ {
+  "style": {
+   "theme": "starry_night",
+   "intensity": "medium"
+  },
+  "resolved": {
+   "theme": {
+    "id": "starry_night",
+    "label": "Đêm sao",
+    "tagline": "Nền xanh đêm sâu thẳm, ánh vàng trăng và bụi sao lấp lánh",
+    "suggestedEnvelopeColor": "#24304A",
+    "ready": true,
+    "tokens": {
+     "bg": "#0F1629",
+     "bgPattern": "radial-gradient(circle at 18% 12%, rgba(232, 195, 107, 0.16), transparent 36%), radial-gradient(circle at 82% 28%, rgba(126, 162, 232, 0.14), transparent 40%), radial-gradient(rgba(255, 248, 225, 0.16) 1px, transparent 0), linear-gradient(180deg, #0D1324 0%, #16213D 55%, #111930 100%)",
+     "bgSize": "auto, auto, 44px 44px, auto",
+     "surface": "#18223A",
+     "surfaceAlt": "#202D4C",
+     "ink": "#F6F1E7",
+     "muted": "#B8C4DC",
+     "accent": "#E8C36B",
+     "border": "#32436B",
+     "isDark": true,
+     "cardClass": "rounded-2xl border shadow-[0_12px_32px_rgba(4,8,20,0.45)] backdrop-blur-xs",
+     "badgeClass": "rounded-full border shadow-[0_0_20px_rgba(232,195,107,0.16)]",
+     "photoFrameClass": "rounded-xl border shadow-[0_10px_28px_rgba(4,8,20,0.5)]"
+    },
+    "fonts": {
+     "heading": "Cormorant Garamond",
+     "body": "Be Vietnam Pro",
+     "script": "Dancing Script"
+    },
+    "defaults": {
+     "open": "hold_heart",
+     "textReveal": "lines",
+     "photo": "flip",
+     "particle": "stars",
+     "counter": "count_up",
+     "celebrate": "fireworks"
+    }
+   },
+   "intensity": "medium",
+   "textScale": 1,
+   "accent": "#E8C36B",
+   "accentInk": "#2B2623",
+   "headingFont": "Cormorant Garamond",
+   "bodyFont": "Be Vietnam Pro",
+   "scriptFont": "Dancing Script",
+   "open": "hold_heart",
+   "textReveal": "lines",
+   "photo": "flip",
+   "particle": "stars",
+   "counter": "count_up",
+   "celebrate": "fireworks",
+   "garland": "none"
+  }
+ },
+ {
+  "style": {
+   "theme": "pastel",
+   "intensity": "medium"
+  },
+  "resolved": {
+   "theme": {
+    "id": "pastel",
+    "label": "Pastel ngọt ngào",
+    "tagline": "Hồng kem mềm mại, ruy băng dịu dàng và góc ảnh bồng bềnh",
+    "suggestedEnvelopeColor": "#F5D7DC",
+    "ready": true,
+    "tokens": {
+     "bg": "#FFF5F8",
+     "bgPattern": "radial-gradient(circle at 85% 8%, rgba(244, 172, 196, 0.28), transparent 40%), radial-gradient(circle at 12% 38%, rgba(255, 214, 186, 0.25), transparent 42%), linear-gradient(180deg, #FFF7FA 0%, #FDEBF1 100%)",
+     "bgSize": "auto, auto, auto",
+     "surface": "#FFFFFF",
+     "surfaceAlt": "#FCE7EE",
+     "ink": "#3A242D",
+     "muted": "#7A5865",
+     "accent": "#B83B63",
+     "border": "#F2CDD9",
+     "isDark": false,
+     "cardClass": "rounded-3xl border shadow-[0_8px_24px_rgba(184,59,99,0.08)]",
+     "badgeClass": "rounded-full border shadow-xs",
+     "photoFrameClass": "rounded-3xl border-2 shadow-[0_8px_20px_rgba(184,59,99,0.1)]"
+    },
+    "fonts": {
+     "heading": "Dancing Script",
+     "body": "Be Vietnam Pro",
+     "script": "Charm"
+    },
+    "defaults": {
+     "open": "ribbon",
+     "textReveal": "slide",
+     "photo": "drop",
+     "particle": "hearts",
+     "counter": "flip_calendar",
+     "celebrate": "heart_rain"
+    }
+   },
+   "intensity": "medium",
+   "textScale": 1,
+   "accent": "#B83B63",
+   "accentInk": "#FFFFFF",
+   "headingFont": "Dancing Script",
+   "bodyFont": "Be Vietnam Pro",
+   "scriptFont": "Charm",
+   "open": "ribbon",
+   "textReveal": "slide",
+   "photo": "drop",
+   "particle": "hearts",
+   "counter": "flip_calendar",
+   "celebrate": "heart_rain",
+   "garland": "none"
+  }
+ },
+ {
+  "style": {
+   "theme": "doodle",
+   "intensity": "medium"
+  },
+  "resolved": {
+   "theme": {
+    "id": "doodle",
+    "label": "Doodle vui nhộn",
+    "tagline": "Giấy vở kẻ caro, viền mực vui tươi và nét vẽ tinh nghịch",
+    "suggestedEnvelopeColor": "#E8D2A6",
+    "ready": true,
+    "tokens": {
+     "bg": "#FCF8EC",
+     "bgPattern": "linear-gradient(to right, rgba(43, 38, 35, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(43, 38, 35, 0.06) 1px, transparent 1px)",
+     "bgSize": "26px 26px",
+     "surface": "#FFFFFF",
+     "surfaceAlt": "#F8ECCB",
+     "ink": "#26211E",
+     "muted": "#5E544C",
+     "accent": "#B83D24",
+     "border": "#2B2623",
+     "isDark": false,
+     "cardClass": "rounded-xl border-2 shadow-[4px_4px_0_#2B2623]",
+     "badgeClass": "rounded-lg border-2 shadow-[2px_2px_0_#2B2623]",
+     "photoFrameClass": "rounded-xl border-2 shadow-[4px_4px_0_#2B2623]"
+    },
+    "fonts": {
+     "heading": "Mali",
+     "body": "Be Vietnam Pro",
+     "script": "Mali"
+    },
+    "defaults": {
+     "open": "wax_seal",
+     "textReveal": "typewriter",
+     "photo": "drop",
+     "particle": "hearts",
+     "counter": "flip_calendar",
+     "celebrate": "confetti"
+    }
+   },
+   "intensity": "medium",
+   "textScale": 1,
+   "accent": "#B83D24",
+   "accentInk": "#FFFFFF",
+   "headingFont": "Mali",
+   "bodyFont": "Be Vietnam Pro",
+   "scriptFont": "Mali",
+   "open": "wax_seal",
+   "textReveal": "typewriter",
+   "photo": "drop",
+   "particle": "hearts",
+   "counter": "flip_calendar",
+   "celebrate": "confetti",
+   "garland": "none"
+  }
+ },
+ {
+  "style": {
+   "theme": "doodle",
+   "intensity": "rich",
+   "open": "ribbon",
+   "particle": "stars",
+   "accent": "#123456"
+  },
+  "resolved": {
+   "theme": {
+    "id": "doodle",
+    "label": "Doodle vui nhộn",
+    "tagline": "Giấy vở kẻ caro, viền mực vui tươi và nét vẽ tinh nghịch",
+    "suggestedEnvelopeColor": "#E8D2A6",
+    "ready": true,
+    "tokens": {
+     "bg": "#FCF8EC",
+     "bgPattern": "linear-gradient(to right, rgba(43, 38, 35, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(43, 38, 35, 0.06) 1px, transparent 1px)",
+     "bgSize": "26px 26px",
+     "surface": "#FFFFFF",
+     "surfaceAlt": "#F8ECCB",
+     "ink": "#26211E",
+     "muted": "#5E544C",
+     "accent": "#B83D24",
+     "border": "#2B2623",
+     "isDark": false,
+     "cardClass": "rounded-xl border-2 shadow-[4px_4px_0_#2B2623]",
+     "badgeClass": "rounded-lg border-2 shadow-[2px_2px_0_#2B2623]",
+     "photoFrameClass": "rounded-xl border-2 shadow-[4px_4px_0_#2B2623]"
+    },
+    "fonts": {
+     "heading": "Mali",
+     "body": "Be Vietnam Pro",
+     "script": "Mali"
+    },
+    "defaults": {
+     "open": "wax_seal",
+     "textReveal": "typewriter",
+     "photo": "drop",
+     "particle": "hearts",
+     "counter": "flip_calendar",
+     "celebrate": "confetti"
+    }
+   },
+   "intensity": "rich",
+   "textScale": 1,
+   "accent": "#123456",
+   "accentInk": "#FFFFFF",
+   "headingFont": "Mali",
+   "bodyFont": "Be Vietnam Pro",
+   "scriptFont": "Mali",
+   "open": "ribbon",
+   "textReveal": "typewriter",
+   "photo": "drop",
+   "particle": "stars",
+   "counter": "flip_calendar",
+   "celebrate": "confetti",
+   "garland": "none"
+  }
+ }
+]

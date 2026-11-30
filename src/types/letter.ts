@@ -256,19 +256,27 @@ export type WebThemeId = (typeof WEB_THEMES)[number];
 export const WEB_INTENSITIES = ["light", "medium", "rich"] as const;
 export type WebIntensity = (typeof WEB_INTENSITIES)[number];
 
-export const WEB_OPEN_EFFECTS = ["wax_seal", "ribbon", "hold_heart"] as const;
+export const WEB_OPEN_EFFECTS = ["wax_seal", "ribbon", "hold_heart", "tear"] as const;
 export type WebOpenEffect = (typeof WEB_OPEN_EFFECTS)[number];
 
-export const WEB_TEXT_REVEALS = ["slide", "typewriter", "lines"] as const;
+export const WEB_TEXT_REVEALS = ["slide", "typewriter", "lines", "fade"] as const;
 export type WebTextReveal = (typeof WEB_TEXT_REVEALS)[number];
 
-export const WEB_PHOTO_EFFECTS = ["polaroid", "flip", "drop"] as const;
+export const WEB_PHOTO_EFFECTS = ["polaroid", "flip", "drop", "filmstrip"] as const;
 export type WebPhotoEffect = (typeof WEB_PHOTO_EFFECTS)[number];
 
-export const WEB_PARTICLE_EFFECTS = ["none", "hearts", "stars", "petals"] as const;
+export const WEB_PARTICLE_EFFECTS = [
+  "none",
+  "hearts",
+  "stars",
+  "petals",
+  "snow",
+  "fireflies",
+  "bubbles",
+] as const;
 export type WebParticleEffect = (typeof WEB_PARTICLE_EFFECTS)[number];
 
-export const WEB_COUNTER_EFFECTS = ["count_up", "flip_calendar"] as const;
+export const WEB_COUNTER_EFFECTS = ["count_up", "flip_calendar", "ring"] as const;
 export type WebCounterEffect = (typeof WEB_COUNTER_EFFECTS)[number];
 
 export const WEB_CELEBRATE_EFFECTS = ["confetti", "fireworks", "heart_rain"] as const;

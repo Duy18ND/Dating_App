@@ -10,6 +10,7 @@ import {
   cssFontVar,
   defaultWebStyle,
   EFFECT_CATALOG,
+  pickable,
   isReadableAccent,
   randomWebStyle,
   resolveWebStyle,
@@ -190,31 +191,31 @@ export function StylePicker() {
         </h3>
         <EffectChips
           label="Độ sôi động"
-          options={EFFECT_CATALOG.intensity}
+          options={pickable(EFFECT_CATALOG.intensity)}
           value={resolved.intensity}
           onChange={(intensity) => setWebStyle({ intensity })}
         />
         <EffectChips
           label="Cách mở phong bì"
-          options={EFFECT_CATALOG.open}
+          options={pickable(EFFECT_CATALOG.open)}
           value={resolved.open}
           onChange={(open) => setWebStyle({ open })}
         />
         <EffectChips
           label="Băng rôn đầu trang"
-          options={EFFECT_CATALOG.garland}
+          options={pickable(EFFECT_CATALOG.garland)}
           value={resolved.garland}
           onChange={(garland) => setWebStyle({ garland })}
         />
         <EffectChips
           label="Hiệu ứng nền"
-          options={EFFECT_CATALOG.particle}
+          options={pickable(EFFECT_CATALOG.particle)}
           value={resolved.particle}
           onChange={(particle) => setWebStyle({ particle })}
         />
         <EffectChips
           label="Khi bấm Đồng ý"
-          options={EFFECT_CATALOG.celebrate}
+          options={pickable(EFFECT_CATALOG.celebrate)}
           value={resolved.celebrate}
           onChange={(celebrate) => setWebStyle({ celebrate })}
         />
@@ -238,19 +239,19 @@ export function StylePicker() {
           <div className="space-y-3 border-t p-3">
             <EffectChips
               label="Chữ xuất hiện"
-              options={EFFECT_CATALOG.textReveal}
+              options={pickable(EFFECT_CATALOG.textReveal)}
               value={resolved.textReveal}
               onChange={(textReveal) => setWebStyle({ textReveal })}
             />
             <EffectChips
               label="Ảnh kỷ niệm"
-              options={EFFECT_CATALOG.photo}
+              options={pickable(EFFECT_CATALOG.photo)}
               value={resolved.photo}
               onChange={(photo) => setWebStyle({ photo })}
             />
             <EffectChips
               label="Hiển thị con số"
-              options={EFFECT_CATALOG.counter}
+              options={pickable(EFFECT_CATALOG.counter)}
               value={resolved.counter}
               onChange={(counter) => setWebStyle({ counter })}
             />
