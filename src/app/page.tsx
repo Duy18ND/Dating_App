@@ -9,9 +9,8 @@ import {
   CommunityStatsBar,
 } from "@/components/home/CommunitySection";
 import { HomeNav } from "@/components/home/HomeNav";
-import { TemplatePreview } from "@/components/home/TemplatePreview";
+import { TemplateGallery } from "@/components/home/TemplateGallery";
 import { buttonVariants } from "@/components/ui/button";
-import { TEMPLATES } from "@/lib/templates";
 
 const STEPS = [
   {
@@ -71,23 +70,8 @@ export default function Home() {
         <CommunityStatsBar />
 
         <section id="mau-thu" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-8">
-          <h2 className="text-2xl font-semibold">Bốn mẫu thiệp mini</h2>
-          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {TEMPLATES.map((template, index) => (
-              <li key={template.type} className="anim-rise" style={after(300 + index * 90)}>
-                <Link
-                  href={`/editor?template=${template.type}`}
-                  className="lift block h-full rounded-2xl border bg-card p-3 hover:border-primary focus-visible:ring-3 focus-visible:ring-ring"
-                  // Nghiêng xen kẽ khi rê chuột, như thiệp đặt trên bàn.
-                  style={{ "--tilt": index % 2 === 0 ? "-1.2deg" : "1.2deg" } as CSSProperties}
-                >
-                  <TemplatePreview type={template.type} />
-                  <h3 className="mt-3 font-semibold">{template.name}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{template.description}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <h2 className="text-2xl font-semibold">Chọn một mẫu thiệp</h2>
+          <TemplateGallery />
         </section>
 
         <CommunityReviews />
