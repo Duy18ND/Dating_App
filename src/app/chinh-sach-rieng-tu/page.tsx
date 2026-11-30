@@ -98,8 +98,8 @@ export default function PrivacyPage() {
 
       <Part title="5. Bên xử lý dữ liệu">
         <p>
-          Supabase (cơ sở dữ liệu, đăng nhập và lưu trữ ảnh), Cloudflare Workers (máy chủ web, kho
-          nhạc và chống spam Turnstile), Google (chỉ khi bạn chọn đăng nhập bằng Google). Chúng tôi
+          Supabase (cơ sở dữ liệu, đăng nhập và lưu trữ ảnh), Cloudflare Workers (máy chủ web và kho
+          nhạc), Google (chỉ khi bạn chọn đăng nhập bằng Google). Chúng tôi
           không bán hay chia sẻ dữ liệu cho bên nào khác.
         </p>
       </Part>

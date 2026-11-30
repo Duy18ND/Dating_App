@@ -1,6 +1,5 @@
 import type { ResponseInput } from "@/lib/validation";
 import type { LetterPayload, LetterSummary, ManagedLetter } from "@/types/letter";
-import { getTurnstileToken } from "./turnstile";
 
 /** Phiên đăng nhập hết hạn hoặc chưa đăng nhập: giao diện nên đưa người dùng tới /dang-nhap. */
 export class AuthRequiredError extends Error {}
@@ -17,14 +16,9 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-async function protectedHeaders(): Promise<Record<string, string>> {
-  const token = await getTurnstileToken();
-  return token ? { "x-turnstile-token": token } : {};
-}
-
-const jsonInit = (method: string, body: unknown, headers: Record<string, string> = {}) => ({
+const jsonInit = (method: string, body: unknown) => ({
   method,
-  headers: { "Content-Type": "application/json", ...headers },
+  headers: { "Content-Type": "application/json" },
   body: JSON.stringify(body),
 });
 
@@ -33,7 +27,6 @@ export async function uploadImage(blob: Blob): Promise<string> {
   form.set("file", new File([blob], "image.webp", { type: "image/webp" }));
   const { url } = await request<{ url: string }>("/api/upload", {
     method: "POST",
-    headers: await protectedHeaders(),
     body: form,
   });
   return url;
@@ -44,17 +37,12 @@ export async function uploadAudio(file: File): Promise<{ url: string; name: stri
   form.set("file", file);
   return request<{ url: string; name: string }>("/api/upload/audio", {
     method: "POST",
-    headers: await protectedHeaders(),
     body: form,
   });
 }
 
-export async function createLetter(payload: LetterPayload) {
-  return request<{ id: string; slug: string }>(
-    "/api/letters",
-    jsonInit("POST", payload, await protectedHeaders()),
-  );
-}
+export const createLetter = (payload: LetterPayload) =>
+  request<{ id: string; slug: string }>("/api/letters", jsonInit("POST", payload));
 
 const myLetter = (id: string) => `/api/me/letters/${encodeURIComponent(id)}`;
 

@@ -7,7 +7,6 @@ import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { runCelebration } from "@/lib/celebrate";
 import { AuthRequiredError, createLetter, updateLetter } from "@/lib/client/api";
-import { warmTurnstile } from "@/lib/client/turnstile";
 import { useEditorStore } from "@/lib/editor/store";
 import { loginPath } from "@/lib/safe-redirect";
 import { letterPayloadSchema } from "@/lib/validation";
@@ -59,8 +58,6 @@ export function PublishDialog() {
       <Button
         type="button"
         onClick={publish}
-        onPointerEnter={!published ? warmTurnstile : undefined}
-        onFocus={!published ? warmTurnstile : undefined}
         disabled={busy}
       >
         {published ? "Lưu thay đổi" : "Xuất bản"}

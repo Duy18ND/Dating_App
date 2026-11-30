@@ -84,14 +84,13 @@ Tài liệu này hướng dẫn từng bước để kết nối **Supabase**, c
 
 1. **Chạy ở máy local:**
    - Copy `.env.example` thành `.env.local` (file `.env.local` đã có trong `.gitignore`).
-   - Điền các biến từ bảng dưới. Để chạy thử nhanh ở máy dev, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` và `TURNSTILE_SECRET_KEY` có thể để trống.
+   - Điền các biến từ bảng dưới.
    - Chạy `npm run dev` và mở `http://localhost:3000`.
 2. **Deploy lên Vercel:**
    - Vào [vercel.com](https://vercel.com) → **Add New Project → Import `Duy18ND/Dating_App`**.
    - Vào **Project Settings → Environment Variables**, dán toàn bộ biến môi trường từ `.env.example`:
      - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
      - `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `NEXT_PUBLIC_R2_PUBLIC_URL` *(nhớ bật CORS cho phép `GET` từ domain app trên Cloudflare R2 để xuất PDF không bị lỗi tainted canvas)*
-     - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` *(bắt buộc trên production)*
      - `IP_HASH_SALT`, `CRON_SECRET` *(chuỗi ngẫu nhiên dài, ví dụ sinh bằng `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`; Vercel tự truyền `CRON_SECRET` cho cron trong `vercel.json`)*
      - `NEXT_PUBLIC_SITE_URL` *(domain chính thức, ví dụ `https://your-app.vercel.app`)*
      - Các biến `NEXT_PUBLIC_DONATE_*` *(tùy chọn, để trống sẽ tự ẩn)*

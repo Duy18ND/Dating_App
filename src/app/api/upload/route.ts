@@ -4,7 +4,6 @@ import { ApiError, assertSameOrigin, handle, json } from "@/lib/server/http";
 import { publicUrl, putWebp } from "@/lib/server/r2";
 import { enforceAccountLimit, enforceRateLimit } from "@/lib/server/rate-limit";
 import { deleteUpload, insertUpload } from "@/lib/server/repo";
-import { verifyTurnstile } from "@/lib/server/turnstile";
 
 const MAX_FILE_BYTES = 500 * 1024;
 const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 16 * 1024; // phần bao của multipart
@@ -30,7 +29,6 @@ export async function POST(request: Request) {
     // MIME do client khai báo, nên kiểm tra thêm chữ ký file.
     if (!isWebp(bytes)) throw new ApiError(415, "File không phải ảnh WebP hợp lệ");
 
-    await verifyTurnstile(request);
     const ipHash = await enforceRateLimit(request, "upload");
     await enforceAccountLimit("upload", user.id);
 

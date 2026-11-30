@@ -8,7 +8,6 @@ import {
   insertLetter,
   setLetterUploads,
 } from "@/lib/server/repo";
-import { verifyTurnstile } from "@/lib/server/turnstile";
 import { collectUserImageUrls, letterPayloadSchema, LIMITS } from "@/lib/validation";
 
 // Chuỗi bí mật ngẫu nhiên 12 ký tự không trùng nhau (khớp VARCHAR(12) UNIQUE trong DB).
@@ -19,7 +18,6 @@ export async function POST(request: Request) {
     assertSameOrigin(request);
     const user = await requireUser();
     const payload = parse(letterPayloadSchema, await readJson(request, LIMITS.maxBodyBytes));
-    await verifyTurnstile(request);
     const ipHash = await enforceRateLimit(request, "createLetter");
     await enforceAccountLimit("createLetter", user.id);
 

@@ -12,7 +12,6 @@ import {
   parseAccountIdentifier,
   type AuthMode,
 } from "@/lib/auth-account";
-import { getTurnstileToken, warmTurnstile } from "@/lib/client/turnstile";
 import { isInAppBrowser } from "@/lib/in-app-browser";
 import { safeNext } from "@/lib/safe-redirect";
 import { authBrowser, callbackUrl } from "@/lib/supabase/browser";
@@ -90,10 +89,6 @@ export function AuthForm() {
   const [notice, setNotice] = useState<string>();
 
   useEffect(() => {
-    warmTurnstile();
-  }, []);
-
-  useEffect(() => {
     if (linkFailed) return;
     let active = true;
     try {
@@ -147,11 +142,9 @@ export function AuthForm() {
     setBusy(true);
     try {
       const supabase = authBrowser();
-      const captchaToken = (await getTurnstileToken()) ?? undefined;
       if (mode === "forgot") {
         const { error } = await supabase.auth.resetPasswordForEmail(parsed.authEmail, {
           redirectTo: callbackUrl("/doi-mat-khau"),
-          captchaToken,
         });
         if (error) throw error;
         setNotice("Nếu email này có tài khoản, chúng tôi đã gửi link đặt lại mật khẩu.");
@@ -164,13 +157,11 @@ export function AuthForm() {
           ? await supabase.auth.signInWithPassword({
               email: parsed.authEmail,
               password,
-              options: { captchaToken },
             })
           : await supabase.auth.signUp({
               email: parsed.authEmail,
               password,
               options: {
-                captchaToken,
                 ...(parsed.kind === "email"
                   ? { emailRedirectTo: callbackUrl(next) }
                   : { data: { username: parsed.display } }),
@@ -201,7 +192,6 @@ export function AuthForm() {
           ? message
           : authErrorMessage(message, mode, parsed.kind),
       );
-      warmTurnstile();
       setBusy(false);
     }
   }

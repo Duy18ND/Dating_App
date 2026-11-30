@@ -4,7 +4,6 @@ import { ApiError, assertSameOrigin, handle, json } from "@/lib/server/http";
 import { publicUrl, putObject } from "@/lib/server/r2";
 import { enforceAccountLimit, enforceRateLimit } from "@/lib/server/rate-limit";
 import { deleteUpload, insertUpload } from "@/lib/server/repo";
-import { verifyTurnstile } from "@/lib/server/turnstile";
 
 const MAX_AUDIO_BYTES = 5 * 1024 * 1024; // 5 MB
 const MAX_REQUEST_BYTES = MAX_AUDIO_BYTES + 32 * 1024;
@@ -61,7 +60,6 @@ export async function POST(request: Request) {
       throw new ApiError(415, "Chỉ hỗ trợ file nhạc MP3, M4A, OGG, WAV hoặc WebM hợp lệ");
     }
 
-    await verifyTurnstile(request);
     const ipHash = await enforceRateLimit(request, "upload");
     await enforceAccountLimit("upload", user.id);
 

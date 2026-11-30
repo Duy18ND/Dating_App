@@ -133,7 +133,6 @@ beforeEach(() => {
   });
   vi.stubEnv("NODE_ENV", "development");
   vi.stubEnv("IP_HASH_SALT", "salt-test");
-  vi.stubEnv("TURNSTILE_SECRET_KEY", "");
   vi.mocked(repo.consumeRateLimit).mockResolvedValue(true);
   vi.mocked(repo.findLetterBySlug).mockResolvedValue(row());
   vi.mocked(repo.findLetterMetaBySlug).mockImplementation(async () => {
@@ -241,17 +240,6 @@ describe("POST /api/letters", () => {
     expect(repo.deleteLetter).toHaveBeenCalled();
   });
 
-  it("production thiếu khóa Turnstile thì từ chối", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    expect((await createLetter(send("POST", samplePayload()))).status).toBe(500);
-    expect(repo.insertLetter).not.toHaveBeenCalled();
-  });
-
-  it("có khóa Turnstile mà thiếu token thì 403", async () => {
-    vi.stubEnv("TURNSTILE_SECRET_KEY", "secret");
-    expect((await createLetter(send("POST", samplePayload()))).status).toBe(403);
-  });
 });
 
 describe("GET /api/letters/[slug]", () => {

@@ -155,7 +155,7 @@ Một màn hình hiện cả hai trang sẽ in, mặt trước và mặt sau pho
 Có nút **Tải PDF thử** ngay trên màn hình này để in kiểm tra khổ giấy mà chưa cần xuất bản. Mã QR của bản thử mở trang xem thử của mẫu đang dùng (/xem-thu/[mẫu], nội dung mẫu), nên màn hình cảnh báo không dùng bản này để tặng.  
 FR-14 — Tài khoản & Thiệp của tôi (v1.4)  
 Phạm vi bắt buộc đăng nhập: trình thiết kế (/editor), Thiệp của tôi và mọi API tạo, sửa, xóa, tải ảnh, xem phản hồi. **Không** cần đăng nhập: trang chủ, trang người nhận /l/[slug], gửi phản hồi, ghi lượt mở, trang đăng nhập, chính sách riêng tư. Chưa đăng nhập mà vào trang bắt buộc thì chuyển tới /dang-nhap, đăng nhập xong quay lại đúng trang (chỉ nhận đường dẫn nội bộ bắt đầu bằng một dấu '/', chặn chuyển hướng ra ngoài).  
-Cách đăng nhập (Supabase Auth): (1) Đăng ký bằng tên đăng nhập thường (`3–32` ký tự, ánh xạ nội bộ sang `@user.phygital.invalid` với **Confirm email = OFF** trên Supabase) hoặc email + mật khẩu (tối thiểu 8 ký tự), quên/đặt lại mật khẩu cho tài khoản dùng email thật; (2) Đăng nhập Google (bật bằng `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true` khi đã gắn Client ID/Secret). Chống bot khi đăng ký/đăng nhập bằng captcha Turnstile của Supabase. Thông báo lỗi đăng nhập không tiết lộ tài khoản đã tồn tại hay chưa. Nếu dùng email thật ở production có thể bật Confirm email kèm SMTP riêng.  
+Cách đăng nhập (Supabase Auth): (1) Đăng ký bằng tên đăng nhập thường (`3–32` ký tự, ánh xạ nội bộ sang `@user.phygital.invalid` với **Confirm email = OFF** trên Supabase) hoặc email + mật khẩu (tối thiểu 8 ký tự), quên/đặt lại mật khẩu cho tài khoản dùng email thật; (2) Đăng nhập Google (bật bằng `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true` khi đã gắn Client ID/Secret). Thông báo lỗi đăng nhập không tiết lộ tài khoản đã tồn tại hay chưa. Nếu dùng email thật ở production có thể bật Confirm email kèm SMTP riêng.  
 Trình duyệt nhúng (Threads, Messenger, Instagram, Zalo...): Google thường chặn đăng nhập. Khi phát hiện, ẩn hoặc tắt nút Google, hướng dẫn 'Mở bằng Chrome/Safari' kèm nút sao chép link; đăng nhập email vẫn dùng được.  
 Thiệp của tôi (/thiep-cua-toi): danh sách thiệp của chính tài khoản, mới nhất trước. Mỗi thiệp có tên (hoặc 'Thiệp N' theo thứ tự tạo), ảnh bìa trước, ngày tạo, ngày hết hạn, lượt mở, số phản hồi. Thao tác: Sửa (/editor?id=<id>), Xem thử, Xem & tải mã QR (PNG), Tải PDF bộ in, Chia sẻ link ?to=, Xóa (hỏi xác nhận). Trang chi tiết /thiep-cua-toi/[id] có danh sách phản hồi và lời chúc. Sửa thiệp **không đổi slug**, mã QR đã in vẫn dùng được.  
 Chủ thiệp xem thử thiệp của mình không làm tăng lượt mở.  
@@ -186,7 +186,7 @@ Hạng mục | Tiêu chuẩn & Ràng buộc Kỹ thuật
 Hiệu năng & Tương thích | Trang /l/[slug] hiện phong bì dưới 2 giây trên 4G; ảnh phần web tải lười; mở phong bì và cuộn mượt 60fps; iOS Safari 16+, Chrome Android, Chrome/Edge/Safari Desktop.  
 Chi phí hạ tầng (~0đ) | Ảnh WebP <= 200KB; mỗi thư tối đa 4 ảnh thiệp + 8 ảnh web; R2 cho ảnh & nhạc; xuất PDF ở trình duyệt.  
 Tự động dọn rác (60 ngày) | Thư tự hết hạn sau 60 ngày (expires_at). Cron xóa bản ghi quá hạn trên Supabase và file ảnh trên R2. Trang chủ, Modal Xuất bản và chính sách riêng tư nói rõ **mã QR trên thiệp giấy ngừng hoạt động sau 60 ngày**. Không có chức năng tải bản lưu: Lời kết của trang người nhận và trang chi tiết thiệp gợi ý **quay màn hình để giữ làm kỷ niệm**, kèm ngày thư bị xóa; Thiệp của tôi cảnh báo khi còn <= 7 ngày. Tài khoản không bị xóa theo thư.  
-Bảo mật & Chống Spam | Bắt buộc phiên đăng nhập cho API của người tạo; kiểm tra chủ sở hữu và Origin (FR-14). Turnstile cho upload, tạo thư và đăng ký/đăng nhập. Giới hạn theo **tài khoản và IP**: 5 thư/ngày, 20 ảnh/giờ (IP hash SHA-256). Kiểm tra MIME & <= 500KB phía server; sanitize ?to=; API public không trả owner_id hay IP hash; mọi URL ảnh phải thuộc bảng uploads của đúng thư và đúng chủ.  
+Bảo mật & Chống Spam | Bắt buộc phiên đăng nhập cho API của người tạo; kiểm tra chủ sở hữu và Origin (FR-14). Không dùng captcha (chủ dự án chốt bỏ Turnstile ngày 30/11/2026). Giới hạn theo **tài khoản và IP**: 5 thư/ngày, 20 ảnh/giờ (IP hash SHA-256). Kiểm tra MIME & <= 500KB phía server; sanitize ?to=; API public không trả owner_id hay IP hash; mọi URL ảnh phải thuộc bảng uploads của đúng thư và đúng chủ.  
 Bản quyền & Pháp lý | Bộ Meme dựng sẵn chỉ dùng doodle/chibi mở hoặc nguồn miễn phí thương mại; đặt ghi chú người dùng tự chịu trách nhiệm với ảnh cá nhân tải lên.  
 5.  KIẾN TRÚC HỆ THỐNG, DỮ LIỆU & ĐẶC TẢ API  
 5.1. Hằng số In ấn Chuẩn (lib/print-config.ts)  
@@ -203,8 +203,8 @@ web_config: thêm sections?: Array<{ id; type: 'hero'|'first_day'|'memories'|'re
 **v1.6:** web_config thêm style? (FR-15); mỗi ảnh trong sections có fit: 'contain'|'cover' và focus: { x, y }; phần tử ảnh trên thiệp thêm focus?. Mọi trường đều tùy chọn để thư tạo trước đó vẫn hợp lệ.  
 5.4. Đặc tả API Routes (Next.js App Router)  
 Method | Endpoint | Bảo vệ / Guard | Mô tả xử lý  
-POST | /api/upload | Đăng nhập + Origin + Turnstile + 20 ảnh/giờ (tài khoản & IP) | Nhận ảnh WebP (<=500KB), kiểm tra MIME, đẩy lên R2, ghi owner_id -> trả về { url }.  
-POST | /api/letters | Đăng nhập + Origin + Turnstile + 5 thư/ngày | Validate Zod -> sinh slug(6) -> lưu với owner_id = người dùng -> trả về { id, slug }.  
+POST | /api/upload | Đăng nhập + Origin + 20 ảnh/giờ (tài khoản & IP) | Nhận ảnh WebP (<=500KB), kiểm tra MIME, đẩy lên R2, ghi owner_id -> trả về { url }.  
+POST | /api/letters | Đăng nhập + Origin + 5 thư/ngày | Validate Zod -> sinh slug(6) -> lưu với owner_id = người dùng -> trả về { id, slug }.  
 GET | /api/letters/[slug] | Public (không trả owner_id, IP hash) | Kiểm tra expires_at -> trả dữ liệu hiển thị. Không tăng view_count.  
 POST | /api/letters/[slug]/view | Public + Rate Limit | Tăng view_count khi bóc dấu sáp; bỏ qua nếu người gọi là chủ thiệp.  
 POST | /api/letters/[slug]/responses | Public + Rate Limit nhẹ | Lưu phản hồi từ người nhận (Đồng ý / Form RSVP / Bình chọn Poll) vào bảng responses.  
@@ -222,7 +222,7 @@ Claude Opus | Phần khó và phần có rủi ro mất dữ liệu | Hợp đ�
 Claude Haiku | Tinh chỉnh nhanh & Copy | Sửa màu Tailwind, chỉnh câu chữ tiếng Việt, kiểm tra thông báo lỗi, format dữ liệu tĩnh.  
 6.2. Lộ trình Sprint 7 Ngày (v1.1, lưu làm lịch sử; số đo và số trang PDF trong bảng đã cũ)  
 Thời gian | Trọng tâm | Đầu ra bắt buộc (Deliverables)  
-Ngày 1 | Nền móng & 6 Backend APIs | Next.js + Design Tokens, PRINT_CONFIG, SQL Supabase, Cloudflare R2, 6 API Routes + Turnstile.  
+Ngày 1 | Nền móng & 6 Backend APIs | Next.js + Design Tokens, PRINT_CONFIG, SQL Supabase, Cloudflare R2, 6 API Routes.  
 Ngày 2 | Lõi Editor Canvas (PC) | Zustand Undo/Redo, Konva Stage 1240x1754 + Safe Margin, Chữ, Ảnh WebP (6 khung + 3 filter), Custom BG (Blur/Overlay).  
 Ngày 3 | Sticker, Ghi tay, QR & Mobile | 20 Icon SVG + 25 Meme WebP, Ghi tay 2 chế độ, QR có Quiet Zone (>=240px), giao diện Bottom Sheet Mobile.  
 Ngày 4 | 4 Mẫu sẵn, Nhạc & PDF A6/C6 | Landing Gallery + 4 mẫu JSON (A6 tỏ tình), kho nhạc + startTime, xuất PDF 2 trang (Phôi C6 + Thiệp A6/A5) & ẩn nền Kraft.  
