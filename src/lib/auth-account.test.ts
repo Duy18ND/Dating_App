@@ -59,6 +59,12 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage("User already registered", "signup", "email")).toContain("Nếu bạn");
   });
 
+  it("captcha còn bật ở máy chủ thì không báo nhầm là sai mật khẩu", () => {
+    const raw = "captcha protection: request disallowed (no captcha_token found)";
+    expect(authErrorMessage(raw, "login", "username")).toContain("máy chủ");
+    expect(authErrorMessage(raw, "login", "username")).not.toContain("mật khẩu");
+  });
+
   it("không bao giờ nhắc tới cấu hình Supabase", () => {
     for (const raw of ["Email not confirmed", "something odd", "Password is too weak"]) {
       expect(authErrorMessage(raw, "signup", "email")).not.toMatch(/supabase/i);

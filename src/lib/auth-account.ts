@@ -80,6 +80,10 @@ export function authErrorMessage(
   if (text.includes("failed to fetch") || text.includes("network")) {
     return "Mất kết nối, hãy kiểm tra mạng rồi thử lại.";
   }
+  // Máy chủ còn bật captcha trong khi web đã bỏ: lỗi cấu hình, không được báo là sai mật khẩu.
+  if (text.includes("captcha")) {
+    return "Đăng nhập đang tạm lỗi trên máy chủ. Vui lòng thử lại sau.";
+  }
   // Provider bị tắt hoặc khóa đăng ký: lỗi cấu hình, không phải do người dùng.
   if (/(logins|signups|provider).*(disabled|not enabled)|signups? not allowed/.test(text)) {
     return "Đăng nhập đang tạm tắt trên máy chủ. Vui lòng thử lại sau.";
