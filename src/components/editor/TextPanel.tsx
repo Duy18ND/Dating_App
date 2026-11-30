@@ -30,7 +30,9 @@ export function AddTextButton() {
       variant="outline"
       onClick={() => {
         const width = TEXT_DEFAULTS.width;
-        setEditingText(
+        // flushSync: ô nhập phải được focus ngay trong thao tác chạm thì iOS mới mở bàn phím.
+        flushSync(() =>
+          setEditingText(
           addElement({
             type: "text",
             x: (CANVAS_W - width) / 2,
@@ -45,7 +47,8 @@ export function AddTextButton() {
             fontSize: TEXT_DEFAULTS.fontSize,
             fill: TEXT_DEFAULTS.fill,
             align: "center",
-          }),
+            }),
+          ),
         );
       }}
     >

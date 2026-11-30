@@ -1,6 +1,6 @@
 "use client";
 
-import type Konva from "konva";
+import Konva from "konva";
 import { useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { Group, Layer, Line, Rect, Transformer } from "react-konva";
@@ -12,6 +12,7 @@ import {
   findBoard,
   useEditorStore,
 } from "@/lib/editor/store";
+import { DRAG_THRESHOLD_PX, pickByTouch } from "@/lib/editor/hit-area";
 import { normalizeAngle, pinchPatch, scalePatch } from "@/lib/editor/transform";
 import { PRINT_CONFIG } from "@/lib/print-config";
 import { LIMITS } from "@/lib/validation";
@@ -110,6 +111,48 @@ function usePen(
   }, [stageRef, liveRef, active, color, width]);
 }
 
+/** Lần cuối kéo vùng trống để xem chỗ khác; Konva có thể phát "tap" ngay sau khi nhấc tay. */
+let lastPanMove = 0;
+
+/** Khi khung thiệp đang phóng to: kéo vùng trống (không trúng phần tử) để cuộn khung nhìn. */
+function usePan(
+  stageRef: React.RefObject<Konva.Stage | null>,
+  container: HTMLElement | null,
+  active: boolean,
+) {
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || !container || !active) return;
+    let start: { x: number; y: number; left: number; top: number } | null = null;
+    const down = (event: Konva.KonvaEventObject<PointerEvent>) => {
+      if (event.target !== stage || !event.evt.isPrimary) return;
+      const { clientX: x, clientY: y } = event.evt;
+      start = { x, y, left: container.scrollLeft, top: container.scrollTop };
+    };
+    const move = (event: PointerEvent) => {
+      if (!start || !event.isPrimary) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (Math.hypot(dx, dy) > DRAG_THRESHOLD_PX.touch) lastPanMove = Date.now();
+      container.scrollLeft = start.left - dx;
+      container.scrollTop = start.top - dy;
+    };
+    const up = () => {
+      start = null;
+    };
+    stage.on("pointerdown.pan", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    return () => {
+      stage.off(".pan");
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  }, [stageRef, container, active]);
+}
+
 /** Thời điểm kết thúc cử chỉ 2 ngón gần nhất; Konva hay phát thêm một "tap" ngay sau đó. */
 let lastPinchEnd = 0;
 
@@ -199,7 +242,14 @@ function usePinch(stageRef: React.RefObject<Konva.Stage | null>, active: boolean
 }
 
 /** Canvas của trình thiết kế. Chỉ chạy phía trình duyệt (import qua next/dynamic, ssr: false). */
-export default function EditorStage({ scale }: { scale: number }) {
+export default function EditorStage({
+  scale,
+  panContainer = null,
+}: {
+  scale: number;
+  /** Khung cuộn của canvas khi đang phóng to; null khi vừa màn hình. */
+  panContainer?: HTMLElement | null;
+}) {
   // Mặt thiệp, hoặc khung tự do đang thiết kế (cùng dạng nền + phần tử).
   const face = useEditorStore(
     (s) => findBoard(s.doc, s.boardId) ?? s.doc.canvas_data.faces[s.face],
@@ -230,6 +280,12 @@ export default function EditorStage({ scale }: { scale: number }) {
 
   usePen(stageRef, liveRef, tool === "pen", pen.color, pen.width);
   usePinch(stageRef, selecting);
+  usePan(stageRef, panContainer, selecting);
+
+  // Dời quá ngưỡng mới tính là kéo: chạm rồi nhấc tay chỉ chọn, không làm xê dịch (AC-18.6).
+  useEffect(() => {
+    Konva.dragDistance = coarse ? DRAG_THRESHOLD_PX.touch : DRAG_THRESHOLD_PX.mouse;
+  }, [coarse]);
   const snapAnchor = useSnapping(stageRef, guideRef, transformerRef, scale, H);
 
   function handleChange(id: string, change: NodeChange) {
@@ -258,6 +314,16 @@ export default function EditorStage({ scale }: { scale: number }) {
     }
     // Nhấc ngón sau cử chỉ 2 ngón không được tính là chạm ra ngoài để bỏ chọn.
     if (id === null && Date.now() - lastPinchEnd < 500) return;
+    if (id === null && Date.now() - lastPanMove < 400) return;
+    // Màn cảm ứng: chạm trượt khỏi phần tử nhỏ vẫn chọn được nó (vùng chạm 44 px, AC-18.5).
+    if (id === null && coarse && state.tool === "select") {
+      const point = stageRef.current?.getRelativePointerPosition();
+      const picked = point && pickByTouch(currentElements(state), point, scale);
+      if (picked) {
+        state.select(picked);
+        return;
+      }
+    }
     if (state.tool === "select") state.select(id);
   }
 
