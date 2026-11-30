@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { findIcon } from "@/lib/icons";
 import { PRINT_CONFIG } from "@/lib/print-config";
+import { isScannableColor, quietZone } from "@/lib/render/qr";
+import { TEXT_DEFAULTS } from "@/lib/render/text";
 import { MEMES } from "@/lib/stickers";
 import { collectUserImageUrls, letterPayloadSchema } from "@/lib/validation";
 import { FACE_IDS, TEMPLATE_TYPES } from "@/types/letter";
 import baseline from "./__fixtures__/templates-v1.json";
 import {
   createFromTemplate,
+  filterTemplates,
   findTemplate,
   TEMPLATE_LIBRARY,
   TEMPLATES,
@@ -31,6 +35,16 @@ describe("thư viện mẫu (FR-21)", () => {
       expect(createFromTemplate(type), type).toEqual(
         (baseline as Record<string, unknown>)[type],
       );
+    }
+  });
+
+  it("đợt đầu có 3 mẫu mỗi dịp; lọc theo dịp, mẫu mặc định đứng đầu", () => {
+    expect(filterTemplates("all")).toHaveLength(12);
+    for (const type of TEMPLATE_TYPES) {
+      const list = filterTemplates(type);
+      expect(list).toHaveLength(3);
+      expect(list.every((t) => t.type === type)).toBe(true);
+      expect(list[0].id).toBe(type);
     }
   });
 
@@ -60,6 +74,20 @@ describe("thư viện mẫu (FR-21)", () => {
         if (el.type === "sticker_img") expect(STICKER_SRCS.has(el.src!), el.src).toBe(true);
       }
       expect(collectUserImageUrls(payload.canvas_data, payload.web_config)).toEqual([]);
+
+      // Mọi phần tử nằm trong lề an toàn; chiều cao chữ ước lượng theo số dòng viết sẵn.
+      const { width: W, height: H, safeMarginPx: M } = PRINT_CONFIG.CANVAS;
+      for (const el of FACE_IDS.flatMap((face) => faces[face].elements)) {
+        const pad = el.type === "qr_code" ? quietZone(el.width!) : 0;
+        const height =
+          el.height ?? (el.text?.split("\n").length ?? 1) * el.fontSize! * TEXT_DEFAULTS.lineHeight;
+        expect(el.x - pad, el.id).toBeGreaterThanOrEqual(M);
+        expect(el.y - pad, el.id).toBeGreaterThanOrEqual(M);
+        expect(el.x + el.width! + pad, el.id).toBeLessThanOrEqual(W - M);
+        expect(el.y + height + pad, el.id).toBeLessThanOrEqual(H - M);
+        if (el.type === "qr_code") expect(isScannableColor(el.fill!), el.id).toBe(true);
+        if (el.type === "svg_icon") expect(findIcon(el.iconId), el.iconId).toBeDefined();
+      }
     },
   );
 });

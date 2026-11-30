@@ -1,11 +1,18 @@
 import { blankLetter } from "@/lib/editor/defaults";
-import type { FontName } from "@/lib/font-names";
-import { PRINT_CONFIG } from "@/lib/print-config";
-import { STICKER_SIZE_PX } from "@/lib/stickers";
+import {
+  icon,
+  linedArea,
+  qr,
+  signatureBlock,
+  sticker,
+  text,
+  type Draft,
+  type FaceDraft,
+} from "@/lib/template-parts";
+import { TEMPLATE_VARIANTS } from "@/lib/template-variants";
 import { defaultWebSections } from "@/lib/web-defaults";
 import { defaultWebStyle } from "@/lib/web-styles";
 import type {
-  BackgroundConfig,
   CanvasElement,
   EnvelopeDecor,
   FaceId,
@@ -15,103 +22,10 @@ import type {
   WebSection,
   WebStyleConfig,
 } from "@/types/letter";
+import { TEMPLATE_TYPES } from "@/types/letter";
 
-// 4 mẫu thiệp mini hai mặt. Nội dung và tọa độ do Gemini soạn (docs/gemini-output/T-28-mini-templates.md).
-// Mỗi mặt là canvas 1760 x 1240, lề an toàn 84 px; chữ nhỏ nhất 48 px.
-const { width: W, safeMarginPx: M } = PRINT_CONFIG.CANVAS;
-const CONTENT_W = W - M * 2;
-
-type Draft = Omit<CanvasElement, "id" | "zIndex" | "rotation"> & { rotation?: number };
-
-const DEFAULT_TEXT_BOX: { x: number; width: number; align?: "left" | "center" | "right" } = {
-  x: M,
-  width: CONTENT_W,
-};
-
-const text = (
-  y: number,
-  content: string,
-  fontSize: number,
-  fontFamily: FontName,
-  fill = "#2B2623",
-  box: { x: number; width: number; align?: "left" | "center" | "right" } = DEFAULT_TEXT_BOX,
-): Draft => ({
-  type: "text",
-  y,
-  text: content,
-  fontSize,
-  fontFamily,
-  fill,
-  align: box.align ?? "center",
-  x: box.x,
-  width: box.width,
-});
-
-const icon = (iconId: string, x: number, y: number, size: number, fill: string): Draft => ({
-  type: "svg_icon",
-  iconId,
-  x,
-  y,
-  width: size,
-  height: size,
-  fill,
-});
-
-const sticker = (id: string, x: number, y: number, size: number, rotation = 0): Draft => ({
-  type: "sticker_img",
-  src: `/stickers/memes/${id}.webp`,
-  x,
-  y,
-  width: Math.min(size, STICKER_SIZE_PX),
-  height: Math.min(size, STICKER_SIZE_PX),
-  rotation,
-});
-
-const qr = (x: number, y: number, size: number, fill: string, iconId?: string): Draft => ({
-  type: "qr_code",
-  x,
-  y,
-  width: size,
-  height: size,
-  fill,
-  iconId,
-});
-
-const linedArea = (
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  fill = "#7A7067",
-): Draft => ({
-  type: "lined_area",
-  lineStyle: "ruled",
-  x,
-  y,
-  width,
-  height,
-  fill,
-});
-
-/** Khối ký tên đồng nhất ở góc dưới phải cho mặt sau của cả 4 mẫu (font chữ ký Dancing Script). */
-const signatureBlock = (primaryFill: string, mutedFill = "#7A7067"): Draft[] => [
-  text(970, "Ký tên,", 52, "Dancing Script", mutedFill, {
-    x: 1020,
-    width: 620,
-    align: "right",
-  }),
-  text(1042, "— Tên của bạn", 66, "Dancing Script", primaryFill, {
-    x: 1020,
-    width: 620,
-    align: "right",
-  }),
-];
-
-interface FaceDraft {
-  background: BackgroundConfig;
-  elements: Draft[];
-}
-
+// 4 mẫu mặc định: nội dung và tọa độ do Gemini soạn (docs/gemini-output/T-28-mini-templates.md).
+// Các mẫu thêm sau nằm ở template-variants.ts.
 /**
  * Một mẫu trong thư viện (FR-21). `type` là dịp, một trong 4 giá trị của DB; một dịp có nhiều mẫu.
  * Mẫu không được chứa ảnh tải lên: chỉ chữ, icon, sticker có sẵn, nền giấy và màu.
@@ -436,6 +350,7 @@ export const TEMPLATE_LIBRARY: Template[] = [
       },
     },
   },
+  ...TEMPLATE_VARIANTS,
 ];
 
 /** 4 mẫu mặc định, mỗi dịp một mẫu, theo thứ tự dịp. */
@@ -446,6 +361,10 @@ export const templatesFor = (type: TemplateType): Template[] =>
   TEMPLATE_LIBRARY.filter((t) => t.type === type).sort(
     (a, b) => Number(Boolean(b.isDefault)) - Number(Boolean(a.isDefault)),
   );
+
+/** Lọc thư viện theo dịp, "all" là tất cả; xếp theo dịp, mẫu mặc định đứng đầu (AC-21.3). */
+export const filterTemplates = (occasion: TemplateType | "all"): Template[] =>
+  (occasion === "all" ? TEMPLATE_TYPES : [occasion]).flatMap(templatesFor);
 
 /** Tìm theo id mẫu; không có thì coi là tên dịp và trả mẫu mặc định của dịp đó. */
 export const findTemplate = (idOrType: string | null | undefined): Template | undefined =>
