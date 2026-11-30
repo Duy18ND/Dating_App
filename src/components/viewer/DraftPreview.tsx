@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { runCelebration } from "@/lib/celebrate";
+import { DEMO_SECTION } from "@/lib/effect-demo";
 import { isBridgeMessage, type FromPreview, type ToPreview } from "@/lib/preview-bridge";
+import { resolveWebStyle } from "@/lib/web-styles";
 import { LetterExperience } from "./LetterExperience";
 
 /** Phía trong iframe: vẽ bản nháp bằng đúng thành phần của trang người nhận. */
@@ -78,6 +81,36 @@ export function DraftPreview() {
     return () => window.clearTimeout(timer);
   }, [focusId, focusSeq]);
 
+  // Xem thử một hiệu ứng: đợi trang dựng lại rồi cuộn tới chỗ nhìn thấy nó.
+  const latest = useRef(message);
+  useEffect(() => {
+    latest.current = message;
+  });
+  const demoNonce = message?.demo?.nonce;
+  useEffect(() => {
+    const current = latest.current;
+    const demo = current?.demo;
+    if (!current || !demo) return;
+    const timer = window.setTimeout(() => {
+      const { web_config } = current.letter;
+      if (demo.target === "celebrate") {
+        const style = resolveWebStyle(web_config.style);
+        runCelebration(style.celebrate, style.intensity);
+        return;
+      }
+      const type = DEMO_SECTION[demo.target];
+      const section = web_config.sections?.find((s) => s.type === type && s.enabled);
+      if (section) {
+        document
+          .querySelector(`[data-section-id="${CSS.escape(section.id)}"]`)
+          ?.scrollIntoView({ block: "center" });
+      } else {
+        window.scrollTo({ top: 0 });
+      }
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [demoNonce]);
+
   if (!message) {
     return <p className="p-8 text-center text-sm text-muted-foreground">Đang chờ trình thiết kế...</p>;
   }
@@ -102,12 +135,12 @@ export function DraftPreview() {
         ${highlight}
       `}</style>
       <LetterExperience
-      key={message.replay}
+      key={`${message.replay}:${message.demo?.mount ?? 0}`}
       letter={message.letter}
       recipient=""
         editing={editing}
       preview
-        initialStep={message.replay === 0 ? "open" : "sealed"}
+        initialStep={message.replay > 0 || message.demo?.target === "open" ? "sealed" : "open"}
       />
     </>
   );

@@ -17,7 +17,7 @@ export function FilmStrip({ label, children }: { label: string; children: ReactN
         // Vùng cuộn ngang phải focus được để dùng phím mũi tên.
         tabIndex={0}
         aria-label={`${label} (vuốt ngang hoặc dùng phím mũi tên)`}
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-3 py-3 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:grid motion-reduce:snap-none motion-reduce:gap-5 motion-reduce:overflow-visible motion-reduce:p-0 sm:motion-reduce:grid-cols-2"
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain px-3 py-3 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:grid motion-reduce:snap-none motion-reduce:gap-5 motion-reduce:overflow-visible motion-reduce:p-0 sm:motion-reduce:grid-cols-2"
       >
         {children}
       </ul>

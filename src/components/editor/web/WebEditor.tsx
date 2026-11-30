@@ -13,6 +13,7 @@ import {
 import { useEffect, useState, useSyncExternalStore, type FocusEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { neighborSectionId, sectionProblems } from "@/lib/editor/web-editor-state";
+import { nextDemo, type DemoTarget, type EffectDemo } from "@/lib/effect-demo";
 import { useEditorStore } from "@/lib/editor/store";
 import { webConfigSchema } from "@/lib/validation";
 import { cn } from "@/lib/utils";
@@ -139,8 +140,16 @@ function SectionEditor({ section }: { section: WebSection }) {
   );
 }
 
-function PanelBody({ tab, section }: { tab: PanelTab; section: WebSection | undefined }) {
-  if (tab === "style") return <StylePicker />;
+function PanelBody({
+  tab,
+  section,
+  onTry,
+}: {
+  tab: PanelTab;
+  section: WebSection | undefined;
+  onTry: (target: DemoTarget) => void;
+}) {
+  if (tab === "style") return <StylePicker onTry={onTry} />;
   if (tab === "music") {
     return (
       <div className="space-y-4">
@@ -175,6 +184,7 @@ export function WebEditor({ desktop }: { desktop: boolean }) {
   const [full, setFull] = useState(false);
   // Tăng lên để xem trước cuộn lại tới phần đang sửa dù id không đổi.
   const [focusSeq, setFocusSeq] = useState(0);
+  const [demo, setDemo] = useState<EffectDemo>();
   const sections = useEditorStore((s) => s.doc.web_config.sections);
   const section = sections?.find((x) => x.id === openId);
   const focusId = section?.id ?? null;
@@ -193,8 +203,20 @@ export function WebEditor({ desktop }: { desktop: boolean }) {
     setFocusSeq((n) => n + 1);
   }
 
+  function tryEffect(target: DemoTarget) {
+    setDemo((previous) => nextDemo(previous, target));
+    // Điện thoại: thu bảng về nửa màn hình để thấy hiệu ứng.
+    setFull(false);
+  }
+
   const preview = (
-    <WebPreview focusId={focusId} focusSeq={focusSeq} onSelectSection={open} compact={!desktop} />
+    <WebPreview
+      focusId={focusId}
+      focusSeq={focusSeq}
+      demo={demo}
+      onSelectSection={open}
+      compact={!desktop}
+    />
   );
   const announce = (
     <p aria-live="polite" className="sr-only">
@@ -247,7 +269,7 @@ export function WebEditor({ desktop }: { desktop: boolean }) {
           <Tabs value={tab} onChange={setTab} />
           <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4">
             <Problems onJump={open} />
-            <PanelBody tab={tab} section={section} />
+            <PanelBody tab={tab} section={section} onTry={tryEffect} />
             {/* Thư chưa có trang cuộn: nút tạo trang và các khối tương tác nằm trong dàn trang. */}
             {!sections?.length && !wide && tab === "section" && outline}
           </div>
@@ -315,7 +337,7 @@ export function WebEditor({ desktop }: { desktop: boolean }) {
             {sheet === "outline" ? (
               <SectionList openId={focusId} onOpen={open} />
             ) : (
-              <PanelBody tab={sheet} section={section} />
+              <PanelBody tab={sheet} section={section} onTry={tryEffect} />
             )}
           </div>
           {sheet === "section" && section && (

@@ -1,3 +1,4 @@
+import type { EffectDemo } from "@/lib/effect-demo";
 import type { PublicLetter } from "@/types/letter";
 
 // Giao tiếp giữa trình soạn và iframe xem trước (/editor/xem-truoc). iframe cho viewport thật
@@ -16,6 +17,8 @@ export type ToPreview = {
   replay: number;
   /** true: tương tác như người nhận (Bấm thử). false: bấm vào phần chỉ để chọn phần đó. */
   interactive?: boolean;
+  /** Người tạo vừa bấm "Xem thử" một hiệu ứng (AC-20.6). */
+  demo?: EffectDemo;
 };
 
 export type FromPreview =

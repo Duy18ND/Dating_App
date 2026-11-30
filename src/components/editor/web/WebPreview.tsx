@@ -3,6 +3,7 @@
 import { Hand, MailOpen, Monitor, Smartphone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { EffectDemo } from "@/lib/effect-demo";
 import { useEditorStore } from "@/lib/editor/store";
 import {
   isBridgeMessage,
@@ -28,11 +29,13 @@ const LOAD_TIMEOUT_MS = 15_000;
 export function WebPreview({
   focusId,
   focusSeq,
+  demo,
   onSelectSection,
   compact = false,
 }: {
   focusId: string | null;
   focusSeq: number;
+  demo?: EffectDemo;
   onSelectSection: (id: string) => void;
   /** Điện thoại: ẩn bớt nút để dành chỗ cho trang. */
   compact?: boolean;
@@ -40,6 +43,9 @@ export function WebPreview({
   const doc = useEditorStore((s) => s.doc);
   const [device, setDevice] = useState<Device>("phone");
   const [replay, setReplay] = useState(0);
+  // Bấm "Về trang đã mở" thì bỏ lần xem thử đó, để khung không dựng lại ở trạng thái phong bì đóng.
+  const [dismissed, setDismissed] = useState(0);
+  const activeDemo = demo && demo.nonce !== dismissed ? demo : undefined;
   const [tryOut, setTryOut] = useState(false);
   const sectionIds = useRef<string[]>([]);
   useEffect(() => {
@@ -97,11 +103,12 @@ export function WebPreview({
         focusSeq,
         replay,
         interactive: tryOut,
+        demo: activeDemo,
       };
       frame.current?.contentWindow?.postMessage(message, window.location.origin);
     }, SEND_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [doc, focusId, focusSeq, replay, ready, tryOut]);
+  }, [doc, focusId, focusSeq, replay, ready, tryOut, activeDemo]);
 
   useEffect(() => {
     const element = box.current!;
@@ -163,8 +170,16 @@ export function WebPreview({
         >
           <MailOpen /> Xem cách mở thư
         </Button>
-        {replay > 0 && (
-          <Button type="button" variant="ghost" size="sm" onClick={() => setReplay(0)}>
+        {(replay > 0 || activeDemo?.target === "open") && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setReplay(0);
+              setDismissed(demo?.nonce ?? 0);
+            }}
+          >
             Về trang đã mở
           </Button>
         )}

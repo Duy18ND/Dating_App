@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronDown, Shuffle, Sparkles } from "lucide-react";
+import { ChevronDown, Play, Shuffle, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { demoBlocker, REDUCED_MOTION_NOTE, type DemoTarget } from "@/lib/effect-demo";
 import { useEditorStore } from "@/lib/editor/store";
 import { FONT_NAMES, type FontName } from "@/lib/font-names";
 import { cn } from "@/lib/utils";
@@ -41,26 +42,70 @@ function EffectChips<T extends string>({
   options,
   value,
   onChange,
+  demo,
+  onTry,
 }: {
   label: string;
   options: EffectOption<T>[];
   value: T;
   onChange: (value: T) => void;
+  /** Có thì hiện nút "Xem thử" cho lựa chọn đang chọn. */
+  demo?: DemoTarget;
+  onTry?: (target: DemoTarget) => void;
 }) {
+  const [note, setNote] = useState<string>();
+
+  function tryIt(target: DemoTarget) {
+    const blocker = demoBlocker(
+      target,
+      useEditorStore.getState().doc.web_config.sections,
+    );
+    if (blocker) return setNote(blocker);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setNote(
+      reduced
+        ? `Thiết bị đang bật giảm chuyển động nên bạn thấy bản tĩnh: ${REDUCED_MOTION_NOTE[target]}`
+        : undefined,
+    );
+    onTry?.(target);
+  }
+
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <div className="flex min-h-9 items-center justify-between gap-2">
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        {demo && onTry && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-9 text-xs text-primary"
+            aria-label={`Xem thử: ${label}`}
+            onClick={() => tryIt(demo)}
+          >
+            <Play className="size-3.5" /> Xem thử
+          </Button>
+        )}
+      </div>
       <Choice
         options={options.map((o) => ({ value: o.id, label: o.label }))}
         value={value}
-        onChange={onChange}
+        onChange={(next) => {
+          setNote(undefined);
+          onChange(next);
+        }}
       />
+      {note && (
+        <p role="status" className="text-xs text-muted-foreground">
+          {note}
+        </p>
+      )}
     </div>
   );
 }
 
 /** FR-15: giao diện chọn phong cách gọn gàng, trực quan bằng thẻ màu và chip bấm nhanh. */
-export function StylePicker() {
+export function StylePicker({ onTry }: { onTry?: (target: DemoTarget) => void }) {
   const templateType = useEditorStore((s) => s.doc.template_type);
   const stored = useEditorStore((s) => s.doc.web_config.style);
   const { setWebStyle, endCoalesce } = useEditorStore.getState();
@@ -197,24 +242,32 @@ export function StylePicker() {
         />
         <EffectChips
           label="Cách mở phong bì"
+          demo="open"
+          onTry={onTry}
           options={pickable(EFFECT_CATALOG.open)}
           value={resolved.open}
           onChange={(open) => setWebStyle({ open })}
         />
         <EffectChips
           label="Băng rôn đầu trang"
+          demo="garland"
+          onTry={onTry}
           options={pickable(EFFECT_CATALOG.garland)}
           value={resolved.garland}
           onChange={(garland) => setWebStyle({ garland })}
         />
         <EffectChips
           label="Hiệu ứng nền"
+          demo="particle"
+          onTry={onTry}
           options={pickable(EFFECT_CATALOG.particle)}
           value={resolved.particle}
           onChange={(particle) => setWebStyle({ particle })}
         />
         <EffectChips
           label="Khi bấm Đồng ý"
+          demo="celebrate"
+          onTry={onTry}
           options={pickable(EFFECT_CATALOG.celebrate)}
           value={resolved.celebrate}
           onChange={(celebrate) => setWebStyle({ celebrate })}
@@ -239,18 +292,24 @@ export function StylePicker() {
           <div className="space-y-3 border-t p-3">
             <EffectChips
               label="Chữ xuất hiện"
+              demo="textReveal"
+              onTry={onTry}
               options={pickable(EFFECT_CATALOG.textReveal)}
               value={resolved.textReveal}
               onChange={(textReveal) => setWebStyle({ textReveal })}
             />
             <EffectChips
               label="Ảnh kỷ niệm"
+              demo="photo"
+              onTry={onTry}
               options={pickable(EFFECT_CATALOG.photo)}
               value={resolved.photo}
               onChange={(photo) => setWebStyle({ photo })}
             />
             <EffectChips
               label="Hiển thị con số"
+              demo="counter"
+              onTry={onTry}
               options={pickable(EFFECT_CATALOG.counter)}
               value={resolved.counter}
               onChange={(counter) => setWebStyle({ counter })}
