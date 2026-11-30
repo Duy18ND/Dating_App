@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { elementSize } from "@/lib/editor/hit-area";
 import { currentElements, currentHeight, useEditorStore } from "@/lib/editor/store";
 import { PRINT_CONFIG } from "@/lib/print-config";
+import { LayersDialog } from "./LayersDialog";
 import { TextEditOverlay } from "./TextEditOverlay";
 
 // Konva cần window nên không render phía server.
@@ -66,7 +67,7 @@ function ZoomControls({ level, onChange }: { level: number; onChange: (level: nu
 }
 
 /** Khung chứa canvas: tự tính scale để tờ thư vừa khung, nhân thêm mức phóng người dùng chọn. */
-export function EditorCanvas() {
+export function EditorCanvas({ hideControls = false }: { hideControls?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(0);
@@ -139,7 +140,15 @@ export function EditorCanvas() {
           </div>
         )}
       </div>
-      <ZoomControls level={level} onChange={setLevel} />
+      {/* Bảng thuộc tính đang mở thì khung thiệp rất thấp: ẩn nút nổi để không che thiệp. */}
+      {!hideControls && (
+        <>
+          <div className="absolute bottom-2 left-2 z-10">
+            <LayersDialog />
+          </div>
+          <ZoomControls level={level} onChange={setLevel} />
+        </>
+      )}
     </div>
   );
 }

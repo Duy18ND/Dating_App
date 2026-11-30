@@ -380,7 +380,9 @@ export function EditorShell() {
         </div>
       )}
 
-      <div className={cn("flex min-h-0 flex-1", !onCard && "hidden")}>
+      <div
+        className={cn("flex min-h-0 flex-1", !desktop && "flex-col", !onCard && "hidden")}
+      >
         {desktop && (
           <nav
             aria-label="Công cụ"
@@ -408,7 +410,9 @@ export function EditorShell() {
               "overflow-y-auto bg-card p-4",
               desktop
                 ? "w-80 shrink-0 border-r"
-                : "fixed inset-x-0 bottom-16 z-30 h-[45dvh] rounded-t-2xl border-t shadow-[0_-8px_24px_rgba(0,0,0,0.12)]",
+                : // Nằm trong luồng bố cục, dưới canvas: canvas tự thu lại nên phần tử đang chọn
+                  // luôn nhìn thấy (AC-18.10).
+                  "order-last h-[40dvh] shrink-0 rounded-t-2xl border-t shadow-[0_-8px_24px_rgba(0,0,0,0.12)]",
             )}
           >
             {!desktop && (
@@ -425,13 +429,13 @@ export function EditorShell() {
           </aside>
         )}
 
-        <main className="flex min-w-0 flex-1 flex-col">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col">
           {desktop && (
             <div className="flex min-h-12 items-center border-b bg-card px-3 py-1.5">
               <ElementToolbar className="ml-auto" />
             </div>
           )}
-          <EditorCanvas />
+          <EditorCanvas hideControls={!desktop && sheetOpen} />
           {!desktop && !sheetOpen && (
             // Thanh nổi trên điện thoại, chỉ hiện khi đang chọn một thành phần.
             <ElementToolbar
