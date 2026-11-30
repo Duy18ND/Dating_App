@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { PARTICLE_MOTION, particleColor, particleCount } from "@/lib/particles";
 import type { WebIntensity, WebParticleEffect } from "@/types/letter";
 
 interface Particle {
@@ -14,12 +15,6 @@ interface Particle {
   alpha: number;
   phase: number;
 }
-
-const COUNT_BY_INTENSITY: Record<WebIntensity, { mobile: number; desktop: number }> = {
-  light: { mobile: 8, desktop: 14 },
-  medium: { mobile: 14, desktop: 24 },
-  rich: { mobile: 22, desktop: 38 },
-};
 
 const SPEED_BY_INTENSITY: Record<WebIntensity, number> = {
   light: 0.7,
@@ -51,6 +46,40 @@ function drawStar(ctx: CanvasRenderingContext2D, r: number) {
   ctx.fill();
 }
 
+function drawSnow(ctx: CanvasRenderingContext2D, r: number) {
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** Đom đóm: chấm sáng có quầng mờ, không dùng shadowBlur vì nặng trên điện thoại. */
+function drawFirefly(ctx: CanvasRenderingContext2D, r: number) {
+  const alpha = ctx.globalAlpha;
+  ctx.globalAlpha = alpha * 0.22;
+  drawSnow(ctx, r * 3);
+  ctx.globalAlpha = alpha;
+  drawSnow(ctx, r);
+}
+
+function drawBubble(ctx: CanvasRenderingContext2D, r: number) {
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(-r * 0.32, -r * 0.32, r * 0.18, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+const DRAW = {
+  hearts: drawHeart,
+  stars: drawStar,
+  petals: drawPetal,
+  snow: drawSnow,
+  fireflies: drawFirefly,
+  bubbles: drawBubble,
+};
+
 /**
  * Lớp hiệu ứng hạt nền (FR-15):
  * - Mỗi lúc tối đa 1 lớp, pointer-events-none nên không cản đọc hay bấm nút.
@@ -61,10 +90,13 @@ export function ParticleLayer({
   kind,
   intensity,
   color,
+  dark = false,
 }: {
   kind: WebParticleEffect;
   intensity: WebIntensity;
   color: string;
+  /** Nền trang tối: tuyết và đom đóm đổi sang màu sáng hơn. */
+  dark?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -100,24 +132,22 @@ export function ParticleLayer({
       });
     };
 
-    const isMobile = width < 768;
-    const count = isMobile ? COUNT_BY_INTENSITY[intensity].mobile : COUNT_BY_INTENSITY[intensity].desktop;
+    const count = particleCount(intensity, width);
     const speed = SPEED_BY_INTENSITY[intensity];
+    const motion = PARTICLE_MOTION[kind];
+    const draw = DRAW[kind];
+    const tint = particleColor(kind, color, dark);
 
     const particles: Particle[] = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.45 * speed,
-      vy:
-        kind === "hearts"
-          ? -(0.35 + Math.random() * 0.55) * speed
-          : kind === "stars"
-            ? (Math.random() - 0.5) * 0.15 * speed
-            : (0.4 + Math.random() * 0.65) * speed,
-      size: kind === "stars" ? 3 + Math.random() * 4.5 : 6 + Math.random() * 6,
+      vx: (Math.random() - 0.5) * motion.drift * speed,
+      vy: motion.vy(Math.random()) * speed,
+      size: motion.size(Math.random()),
       rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 0.025,
-      alpha: 0.22 + Math.random() * 0.35,
+      // Bong bóng giữ nguyên hướng để đốm sáng luôn ở góc trên.
+      vrot: kind === "bubbles" ? 0 : (Math.random() - 0.5) * 0.025,
+      alpha: motion.alpha(Math.random()),
       phase: Math.random() * Math.PI * 2,
     }));
 
@@ -127,10 +157,11 @@ export function ParticleLayer({
     const tick = (t: number) => {
       if (paused) return;
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = color;
+      ctx.fillStyle = tint;
+      ctx.strokeStyle = tint;
 
       for (const p of particles) {
-        p.x += p.vx + Math.sin(t * 0.001 + p.phase) * 0.28;
+        p.x += p.vx + Math.sin(t * 0.001 + p.phase) * motion.sway;
         p.y += p.vy;
         p.rot += p.vrot;
 
@@ -146,12 +177,11 @@ export function ParticleLayer({
 
         ctx.save();
         ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.globalAlpha =
-          kind === "stars" ? p.alpha * (0.45 + 0.55 * Math.sin(t * 0.0025 + p.phase)) : p.alpha;
-        if (kind === "hearts") drawHeart(ctx, p.size);
-        else if (kind === "stars") drawStar(ctx, p.size);
-        else drawPetal(ctx, p.size);
+        if (kind !== "bubbles") ctx.rotate(p.rot);
+        ctx.globalAlpha = motion.twinkle
+          ? p.alpha * Math.max(0, 0.45 + 0.55 * Math.sin(t * motion.twinkle + p.phase))
+          : p.alpha;
+        draw(ctx, p.size);
         ctx.restore();
       }
       rafId = requestAnimationFrame(tick);
@@ -176,7 +206,7 @@ export function ParticleLayer({
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [kind, intensity, color]);
+  }, [kind, intensity, color, dark]);
 
   if (kind === "none") return null;
 

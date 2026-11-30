@@ -24,7 +24,9 @@ import type {
   WebTextReveal,
 } from "@/types/letter";
 import { AcceptBlock, PollBlock, ReplyBlock, RsvpBlock } from "./blocks";
+import { FilmFrame, FilmStrip } from "./FilmStrip";
 import { ParticleLayer } from "./ParticleLayer";
+import { RingCounter } from "./RingCounter";
 import { StoryBoard } from "./StoryBoard";
 import { HeaderGarland, PhotoboothStrip, ScratchCard, WebPhotoFrame } from "./StoryExtras";
 
@@ -180,10 +182,59 @@ function AnimatedLead({
     );
   }
 
+  if (mode === "fade" && !reduced) {
+    // Chữ thật nằm sẵn trong trang (trình đọc màn hình đọc đủ); chỉ đổi opacity và scale.
+    return (
+      <div ref={ref} className={className} style={style}>
+        <p
+          className={cn(
+            "transition-[opacity,scale] ease-out",
+            visible ? "scale-100 opacity-100" : "scale-[0.97] opacity-0",
+          )}
+          style={{ transitionDuration: `${REVEAL_MS[intensity] * 2}ms` }}
+        >
+          {text}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <p ref={ref} className={className} style={style}>
       {text}
     </p>
+  );
+}
+
+/** Vòng tròn chỉ bắt đầu chạy khi người xem cuộn tới. */
+function RingCount({
+  target,
+  accent,
+  track,
+  muted,
+  headingStyle,
+}: {
+  target: number;
+  accent: string;
+  track: string;
+  muted: string;
+  headingStyle: CSSProperties;
+}) {
+  const { ref, visible } = useInViewOnce(20);
+  return (
+    <div ref={ref}>
+      <RingCounter run={visible} accent={accent} track={track}>
+        <span
+          style={{ ...headingStyle, color: accent }}
+          className="text-4xl font-semibold tracking-tight sm:text-5xl"
+        >
+          <AnimatedNumber target={target} />
+        </span>
+        <span className="text-sm font-medium" style={{ color: muted }}>
+          ngày
+        </span>
+      </RingCounter>
+    </div>
   );
 }
 
@@ -523,7 +574,7 @@ export function ScrollStory({
       style={themeVars}
       className="story-text relative min-h-dvh w-full overflow-x-clip pb-[max(4rem,env(safe-area-inset-bottom))]"
     >
-      <ParticleLayer kind={particle} intensity={intensity} color={accent} />
+      <ParticleLayer kind={particle} intensity={intensity} color={accent} dark={t.isDark} />
       <HeaderGarland kind={garland} accent={accent} />
 
       <main className="relative z-20 mx-auto flex w-full max-w-3xl flex-col gap-14 px-4 pt-[max(2.5rem,env(safe-area-inset-top))] sm:gap-20 sm:px-8">
@@ -677,18 +728,34 @@ export function ScrollStory({
                       {section.title || "Những khoảnh khắc mình nhớ mãi"}
                     </h2>
                   </Reveal>
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    {items.map((item, index) => (
-                      <MemoryCard
-                        key={item.id}
-                        item={item}
-                        index={index}
-                        photoMode={photo}
-                        intensity={intensity}
-                        resolvedStyle={resolvedStyle}
-                      />
-                    ))}
-                  </div>
+                  {photo === "filmstrip" ? (
+                    <FilmStrip label={section.title || "Dải ảnh kỷ niệm"}>
+                      {items.map((item, index) => (
+                        <FilmFrame key={item.id}>
+                          <MemoryCard
+                            item={item}
+                            index={index}
+                            photoMode={photo}
+                            intensity={intensity}
+                            resolvedStyle={resolvedStyle}
+                          />
+                        </FilmFrame>
+                      ))}
+                    </FilmStrip>
+                  ) : (
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      {items.map((item, index) => (
+                        <MemoryCard
+                          key={item.id}
+                          item={item}
+                          index={index}
+                          photoMode={photo}
+                          intensity={intensity}
+                          resolvedStyle={resolvedStyle}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </section>
               );
             }
@@ -747,7 +814,17 @@ export function ScrollStory({
                       style={{ borderColor: t.border, backgroundColor: t.surfaceAlt }}
                     >
                       <Heart className="size-5" style={{ color: accent }} />
+                      {count !== null && counterMode === "ring" && (
+                        <RingCount
+                          target={count}
+                          accent={accent}
+                          track={t.border}
+                          muted={t.muted}
+                          headingStyle={headingStyle}
+                        />
+                      )}
                       {count !== null &&
+                        counterMode !== "ring" &&
                         (counterMode === "flip_calendar" ? (
                           <div className="flex flex-col items-center gap-2">
                             <FlipCalendarDigits
