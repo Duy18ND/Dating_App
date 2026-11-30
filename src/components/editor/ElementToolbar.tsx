@@ -9,11 +9,13 @@ import {
   ArrowUpToLine,
   Copy,
   Lock,
+  Pencil,
   SlidersHorizontal,
   Trash2,
   Unlock,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { currentElements, currentHeight, useEditorStore } from "@/lib/editor/store";
 import { PRINT_CONFIG } from "@/lib/print-config";
@@ -77,6 +79,15 @@ export function ElementToolbar({
       aria-label="Thao tác với thành phần đang chọn"
       className={cn("flex items-center gap-1 overflow-x-auto", className)}
     >
+      {onOpenProperties && element.type === "text" && (
+        <Button
+          type="button"
+          className="h-10 shrink-0"
+          onClick={() => flushSync(() => useEditorStore.getState().setEditingText(id))}
+        >
+          <Pencil /> Sửa chữ
+        </Button>
+      )}
       {onOpenProperties && (
         <Action label="Chỉnh thuộc tính" onClick={onOpenProperties}>
           <SlidersHorizontal />

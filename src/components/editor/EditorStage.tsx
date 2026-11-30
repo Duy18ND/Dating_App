@@ -2,6 +2,7 @@
 
 import type Konva from "konva";
 import { useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import { Group, Layer, Line, Rect, Transformer } from "react-konva";
 import type { NodeChange } from "@/components/letter/ElementNode";
 import LetterStage from "@/components/letter/LetterStage";
@@ -260,6 +261,11 @@ export default function EditorStage({ scale }: { scale: number }) {
     if (state.tool === "select") state.select(id);
   }
 
+  /** flushSync để ô nhập được focus ngay trong thao tác chạm, nếu không iOS không mở bàn phím. */
+  function startEditing(id: string) {
+    if (selecting) flushSync(() => useEditorStore.getState().setEditingText(id));
+  }
+
   const locked = !!selected?.locked;
   // FR-16: mọi thành phần trừ vùng dòng kẻ đều giữ tỷ lệ khi kéo giãn.
   const keepRatio = selected?.type !== "lined_area";
@@ -280,7 +286,7 @@ export default function EditorStage({ scale }: { scale: number }) {
       hiddenElementId={editingTextId}
       listening={tool !== "pen"}
       onSelect={handleSelect}
-      onEdit={(id) => selecting && useEditorStore.getState().setEditingText(id)}
+      onEdit={startEditing}
       onChange={selecting ? handleChange : undefined}
     >
       <Layer name="editor-overlay" listening={false}>
@@ -316,7 +322,17 @@ export default function EditorStage({ scale }: { scale: number }) {
           borderDash={locked ? [6, 4] : undefined}
           rotateAnchorOffset={coarse ? 36 : 28}
           ignoreStroke
-          anchorDragBoundFunc={snapAnchor}
+          // Màn cảm ứng: đẩy nút kéo giãn ra ngoài phần tử và cho kéo từ cả vùng trong khung,
+          // nếu không các nút che kín chữ nhỏ.
+          padding={coarse ? 14 : 0}
+          shouldOverdrawWholeArea={coarse}
+          anchorDragBoundFunc={coarse ? undefined : snapAnchor}
+          // Khung phủ lên chữ đang chọn nên lần chạm tiếp theo đến đây: mở sửa chữ.
+          onTap={() => {
+            if (selected?.type === "text" && Date.now() - lastPinchEnd >= 500) {
+              startEditing(selected.id);
+            }
+          }}
           boundBoxFunc={(oldBox, newBox) =>
             Math.abs(newBox.width) < 12 || Math.abs(newBox.height) < 12 ? oldBox : newBox
           }

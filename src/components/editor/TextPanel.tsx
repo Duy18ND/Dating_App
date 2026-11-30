@@ -1,6 +1,7 @@
 "use client";
 
 import { AlignCenter, AlignLeft, AlignRight, Type } from "lucide-react";
+import { flushSync } from "react-dom";
 import { fontFamilyOf } from "@/components/letter/hooks";
 import { Button } from "@/components/ui/button";
 import { currentElements, currentHeight, useEditorStore } from "@/lib/editor/store";
@@ -68,7 +69,7 @@ export function TextPanel() {
 
   return (
     <Section title="Chữ">
-      <Button type="button" variant="outline" size="sm" onClick={() => setEditingText(element.id)}>
+      <Button type="button" variant="outline" size="sm" onClick={() => flushSync(() => setEditingText(element.id))}>
         Sửa nội dung
       </Button>
 
