@@ -83,9 +83,22 @@ Id các mẫu mới: `confession-night`, `confession-diary`, `wedding-sage`, `we
 | E4 | Trang chủ, gửi một đánh giá | Thông báo sau khi gửi | `E4-review.png` | "Đánh giá sẽ hiện sau khi được duyệt"; đánh giá **chưa** hiện trong danh sách |
 | E5 | GitHub → Actions → Daily cleanup → Run workflow | Log của lần chạy | `E5-cleanup.png` | Bước "Call cleanup endpoint" xanh, in ra kết quả JSON |
 
+## F. Hiệu ứng đợt 2 (lượt 7: T-62, T-65)
+
+Mở `/xem-thu/confession` → **Phong cách & Hiệu ứng** → Cách mở thư: **Vuốt xé mép phong bì**. Thư phải có nhạc (bật nhạc trong trình soạn rồi xuất bản, hoặc dùng thư thật).
+
+| Mã | Làm gì | Chụp | Tên file | Kết quả đúng |
+|---|---|---|---|---|
+| F1 | Nhìn phong bì trước khi mở | Toàn màn điện thoại | `F1-phone.png` | Có đường nét đứt ở mép trên và nút "Xé"; dòng hướng dẫn "Vuốt ngang dọc mép trên…" |
+| F2 | Vuốt ngang khoảng 1/4 mép rồi thả | **Quay** | `F2-iphone.mp4` | Nút "Xé" đi theo ngón tay; thả giữa chừng thì thư **chưa** mở, nút trượt về |
+| F3 | Vuốt hết mép | **Quay** có tiếng | `F3-iphone.mp4`, `F3-android.mp4` | Thư mở và **nhạc phát** (AC-20.3) |
+| F4 | PC: Tab tới phong bì, nhấn Enter | Màn hình sau khi nhấn | `F4-pc.png` | Thư mở bằng bàn phím |
+| F5 | Bật "Giảm chuyển động" của hệ điều hành, chạm phong bì | Màn hình | `F5-reduced.png` | Thư mở ngay, không chạy hiệu ứng (AC-20.2) |
+| F6 | Mở danh sách Hạt nền, Chữ xuất hiện, Ảnh, Con số | Ảnh danh sách | `F6-options.png` | **Chưa** có Tuyết, Đom đóm, Bong bóng, Mờ rồi rõ, Dải phim, Vòng tròn (sẽ có ở lượt 8) |
+
 ## Những gì ảnh không chứng minh được
 
-Gemini không đánh giá được qua ảnh tĩnh: bàn phím có mở trong **cùng một lần chạm** không, độ mượt khi kéo, nhạc có phát khi mở thư không, và cảm giác khi dùng thật. Các mục B1, B9, C10 cần video; chủ dự án tự xác nhận thêm nhạc và độ mượt.
+Gemini không đánh giá được qua ảnh tĩnh (B1, B9, C10, F2, F3): bàn phím có mở trong **cùng một lần chạm** không, độ mượt khi kéo, nhạc có phát khi mở thư không, và cảm giác khi dùng thật. Các mục B1, B9, C10 cần video; chủ dự án tự xác nhận thêm nhạc và độ mượt.
 
 ## Mẫu báo cáo cho Gemini
 
