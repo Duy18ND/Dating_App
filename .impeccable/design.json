@@ -8,7 +8,7 @@
       "kraft": { "role": "secondary", "displayName": "Nâu giấy Kraft", "canonical": "#C8A882" },
       "washi": { "role": "neutral", "displayName": "Ngà Washi", "canonical": "#F9F6F1" },
       "ink": { "role": "neutral", "displayName": "Mực nâu", "canonical": "#2B2623" },
-      "faded-ink": { "role": "neutral", "displayName": "Mực phai", "canonical": "#7A7067" }
+      "faded-ink": { "role": "neutral", "displayName": "Mực phai", "canonical": "#6F665E" }
     },
     "typographyMeta": {
       "display": { "displayName": "Display", "purpose": "Tiêu đề cảm xúc ở trang cửa vào." },
@@ -34,7 +34,7 @@
       "refersTo": "button-primary",
       "description": "Hành động chính.",
       "html": "<button class=\"ds-btn\">Xuất bản</button>",
-      "css": ".ds-btn { height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: 10px; background: #8E2424; color: #fff; font: 500 14px 'Be Vietnam Pro', sans-serif; } .ds-btn:hover { background: rgba(142,36,36,0.8); } .ds-btn:focus-visible { outline: 3px solid rgba(200,168,130,0.5); }"
+      "css": ".ds-btn { height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: 10px; background: #8E2424; color: #fff; font: 500 14px 'Be Vietnam Pro', sans-serif; } .ds-btn:hover { background: rgba(142,36,36,0.8); } .ds-btn:focus-visible { outline: 3px solid rgba(143,110,67,0.5); }"
     },
     {
       "name": "Ô nhập",
@@ -42,7 +42,7 @@
       "refersTo": "input",
       "description": "Trường nhập trong trình soạn.",
       "html": "<input class=\"ds-input\" placeholder=\"Tên người nhận\">",
-      "css": ".ds-input { width: 100%; padding: 8px 12px; border: 1px solid #E8E1D9; border-radius: 8px; background: #fff; color: #2B2623; font: 400 14px 'Be Vietnam Pro', sans-serif; outline: none; } .ds-input:focus-visible { box-shadow: 0 0 0 2px #C8A882; }"
+      "css": ".ds-input { width: 100%; padding: 8px 12px; border: 1px solid #E8E1D9; border-radius: 8px; background: #fff; color: #2B2623; font: 400 14px 'Be Vietnam Pro', sans-serif; outline: none; } .ds-input:focus-visible { box-shadow: 0 0 0 2px #8F6E43; }"
     },
     {
       "name": "Lựa chọn đang chọn",
@@ -50,7 +50,7 @@
       "refersTo": "choice-selected",
       "description": "Nút chọn một trong nhiều.",
       "html": "<button class=\"ds-choice\" aria-pressed=\"true\">Vừa</button>",
-      "css": ".ds-choice { padding: 6px 12px; border: 1px solid #8E2424; border-radius: 8px; background: #F1E9DD; color: #2B2623; font: 500 14px 'Be Vietnam Pro', sans-serif; } .ds-choice:focus-visible { outline: 3px solid rgba(200,168,130,0.5); }"
+      "css": ".ds-choice { padding: 6px 12px; border: 1px solid #8E2424; border-radius: 8px; background: #F1E9DD; color: #2B2623; font: 500 14px 'Be Vietnam Pro', sans-serif; } .ds-choice:focus-visible { outline: 3px solid rgba(143,110,67,0.5); }"
     },
     {
       "name": "Thẻ nhấc lên",

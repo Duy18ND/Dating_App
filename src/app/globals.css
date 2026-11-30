@@ -52,20 +52,20 @@
   --secondary: #C8A882;
   --secondary-foreground: #2B2623;
   --muted: #EFECE6;
-  --muted-foreground: #7A7067;
+  --muted-foreground: #6F665E;
   --accent: #F1E9DD;
   --accent-foreground: #2B2623;
   --destructive: #B42318;
   --border: #E8E1D9;
   --input: #E8E1D9;
-  --ring: #C8A882;
+  --ring: #8F6E43;
   --canvas: #EFECE6;
   --radius: 0.625rem;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;

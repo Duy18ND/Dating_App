@@ -7,7 +7,8 @@ colors:
   washi: "#F9F6F1"
   card-white: "#FFFFFF"
   ink: "#2B2623"
-  faded-ink: "#7A7067"
+  faded-ink: "#6F665E"
+  focus-brown: "#8F6E43"
   paper-shade: "#EFECE6"
   cream-wash: "#F1E9DD"
   paper-edge: "#E8E1D9"
@@ -98,7 +99,7 @@ Bảng màu lấy từ vật liệu làm thư: giấy, mực, sáp, Kraft.
 
 ### Secondary
 
-- **Nâu giấy Kraft** (`kraft`): nút phụ, màu vòng focus (`--ring`), gợi ý chất liệu phong bì.
+- **Nâu giấy Kraft** (`kraft`): nút phụ, gợi ý chất liệu phong bì.
 
 ### Neutral
 
@@ -109,6 +110,7 @@ Bảng màu lấy từ vật liệu làm thư: giấy, mực, sáp, Kraft.
 - **Giấy sẫm** (`paper-shade`): nền vùng canvas và trạng thái muted.
 - **Kem nhạt** (`cream-wash`): hover và lựa chọn đang chọn.
 - **Mép giấy** (`paper-edge`): viền và đường chia.
+- **Nâu viền focus** (`focus-brown`): token `--ring`, dùng cho viền focus và vòng đánh dấu mục đang chọn. Đạt ít nhất 3:1 trên các nền trung tính khi dùng đủ độ đậm.
 - **Đỏ báo lỗi** (`error-red`): lỗi và hành động xóa. Không dùng thay đỏ dấu sáp.
 
 ### Named Rules
@@ -235,8 +237,8 @@ Trang chủ: một hàng gồm logo, tên bằng Playfair màu đỏ và nút t�
 
 Mục này ghi khoảng cách giữa code và chuẩn mong muốn; không phải quy tắc để làm theo.
 
-1. **Vòng focus mờ.** `kraft` trên `washi` đạt 2,08:1, dưới mức 3:1 thường dùng cho chỉ báo focus; nhiều chỗ còn giảm xuống 50% độ đậm.
-2. **Chữ phụ sát ngưỡng.** `faded-ink` đạt 4,49:1 trên `washi` và 4,10:1 trên `paper-shade`, dưới 4,5:1 cho chữ nhỏ. Trên trắng đạt 4,84:1.
+1. **Quầng focus mờ.** Nút dùng chung có thêm quầng `ring` 50% độ đậm; viền 1px đủ đậm mới là phần chỉ báo rõ.
+2. **Màu chữ phụ cũ trong thiệp.** Mẫu thiệp và vùng dòng kẻ vẫn dùng `#7A7067`; đây là nội dung thiệp, không phải token giao diện.
 3. **Nút thấp.** Cỡ nút 28–32px khó chạm trên điện thoại; nhiều chỗ phải tự ghi đè chiều cao.
 4. **Chữ rất nhỏ.** Còn dùng 10px và 11px.
 5. **Màu viết cứng.** `PreviewSandbox.tsx` lặp `#8E2424`, `#2B2623` và dùng `#6E635A`, `#E6DACB` ngoài token. `AuthForm.tsx` có màu xanh thành công `#2F6B3C` chưa thành token.
