@@ -46,6 +46,7 @@ export function DraftPreview() {
   }, []);
 
   const focusId = message?.focusId;
+  const focusSeq = message?.focusSeq;
   useEffect(() => {
     if (!focusId) return;
     // Chờ một nhịp để phần vừa bật hoặc vừa thêm đã được dựng.
@@ -55,7 +56,7 @@ export function DraftPreview() {
         ?.scrollIntoView({ block: "start", behavior: "smooth" });
     }, 60);
     return () => window.clearTimeout(timer);
-  }, [focusId]);
+  }, [focusId, focusSeq]);
 
   if (!message) {
     return <p className="p-8 text-center text-sm text-muted-foreground">Đang chờ trình thiết kế...</p>;

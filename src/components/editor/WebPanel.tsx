@@ -4,7 +4,6 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEditorStore } from "@/lib/editor/store";
 import { DEFAULT_REPLY_REACTIONS } from "@/lib/responses";
-import { webConfigSchema } from "@/lib/validation";
 import type { WebConfig } from "@/types/letter";
 import { TextInput } from "./TextInput";
 import { Section, Toggle } from "./ui";
@@ -267,20 +266,5 @@ export function BlockSettings() {
       <RsvpBlock />
       <PollBlock />
     </div>
-  );
-}
-
-/** Báo sớm lỗi mà API sẽ từ chối khi xuất bản. */
-export function WebProblems() {
-  const config = useEditorStore((s) => s.doc.web_config);
-  const check = webConfigSchema.safeParse(config);
-  const problems = check.success ? [] : [...new Set(check.error.issues.map((i) => i.message))];
-  if (problems.length === 0) return null;
-  return (
-    <ul role="alert" className="space-y-1 text-sm text-destructive">
-      {problems.map((problem) => (
-        <li key={problem}>{problem}</li>
-      ))}
-    </ul>
   );
 }

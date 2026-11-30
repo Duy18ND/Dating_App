@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, GripVertical, Plus } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEditorStore } from "@/lib/editor/store";
 import { cn } from "@/lib/utils";
@@ -68,7 +68,7 @@ export function SectionList({
   return (
     <div className="space-y-3">
       <p className="text-[11px] text-muted-foreground">
-        Bấm tên phần để sửa · tích để bật/tắt · kéo ⠿ để đổi thứ tự.
+        Bấm tên phần để sửa · tích để bật/tắt · kéo ⠿ hoặc bấm mũi tên để đổi thứ tự.
       </p>
       <ol ref={list} className="space-y-1.5">
         {sections.map((section, index) => {
@@ -86,7 +86,7 @@ export function SectionList({
                 markerFor(index) === "before" &&
                   "before:absolute before:inset-x-0 before:-top-1 before:h-1 before:rounded before:bg-primary",
                 markerFor(index) === "after" &&
-                  "after:absolute after:inset-x-0 after:-bottom-1 after:h-1 after:rounded before:bg-primary",
+                  "after:absolute after:inset-x-0 after:-bottom-1 after:h-1 after:rounded after:bg-primary",
               )}
               style={drag?.from === index ? { transform: `translateY(${drag.offset}px)` } : undefined}
             >
@@ -112,7 +112,7 @@ export function SectionList({
                   <span className="min-w-0">
                     <span
                       className={cn(
-                        "block truncate text-sm font-medium",
+                        "block text-sm leading-snug font-medium",
                         !section.enabled && "text-muted-foreground",
                       )}
                     >
@@ -124,12 +124,28 @@ export function SectionList({
                       </span>
                     )}
                   </span>
-                  <ChevronRight aria-hidden className="ml-auto size-4 shrink-0 text-muted-foreground" />
                 </button>
+                {(
+                  [
+                    ["lên", ArrowUp, -1, index === 0],
+                    ["xuống", ArrowDown, 1, index === sections.length - 1],
+                  ] as const
+                ).map(([direction, Icon, step, atEdge]) => (
+                  <button
+                    key={direction}
+                    type="button"
+                    aria-label={`Đưa phần ${label} ${direction}`}
+                    disabled={atEdge}
+                    onClick={() => reorderWebSections(index, index + step)}
+                    className="flex h-11 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent disabled:opacity-30"
+                  >
+                    <Icon aria-hidden className="size-4" />
+                  </button>
+                ))}
                 <button
                   type="button"
                   aria-label={`Kéo để đổi chỗ phần ${label}, hoặc bấm mũi tên lên xuống`}
-                  className="flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground select-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+                  className="flex h-11 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground select-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
                   {...handleProps(index)}
                 >
                   <GripVertical aria-hidden className="size-4" />

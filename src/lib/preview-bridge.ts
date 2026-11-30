@@ -10,6 +10,8 @@ export type ToPreview = {
   letter: PublicLetter;
   /** Phần đang sửa: iframe cuộn tới đó khi giá trị đổi. */
   focusId: string | null;
+  /** Đổi giá trị để cuộn lại tới focusId dù id không đổi (đóng bảng sửa trên điện thoại). */
+  focusSeq?: number;
   /** 0: hiện luôn trang đã mở. Tăng lên: đóng phong bì lại để xem cách mở thư. */
   replay: number;
 };

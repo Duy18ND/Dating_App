@@ -20,14 +20,18 @@ type Device = keyof typeof DEVICES;
 
 /** Gom các lần gõ liên tiếp trước khi gửi sang iframe. */
 const SEND_DELAY_MS = 200;
+/** Mạng chậm vẫn kịp tải; quá mức này mới báo lỗi. */
+const LOAD_TIMEOUT_MS = 15_000;
 
 /** Xem trước trang web trong iframe đúng bề rộng thiết bị rồi thu nhỏ cho vừa khung (FR-16). */
 export function WebPreview({
   focusId,
+  focusSeq,
   onSelectSection,
   compact = false,
 }: {
   focusId: string | null;
+  focusSeq: number;
   onSelectSection: (id: string) => void;
   /** Điện thoại: ẩn bớt nút để dành chỗ cho trang. */
   compact?: boolean;
@@ -36,6 +40,9 @@ export function WebPreview({
   const [device, setDevice] = useState<Device>("phone");
   const [replay, setReplay] = useState(0);
   const [ready, setReady] = useState(0);
+  const [failed, setFailed] = useState(false);
+  // Đổi key để tải lại iframe khi bấm "Thử lại".
+  const [attempt, setAttempt] = useState(0);
   const [scale, setScale] = useState(0);
   const [boxHeight, setBoxHeight] = useState(0);
   const select = useRef(onSelectSection);
@@ -56,7 +63,10 @@ export function WebPreview({
       };
       if (!isBridgeMessage(event, expected)) return;
       const data = event.data as FromPreview;
-      if (data.type === "ready") setReady((n) => n + 1);
+      if (data.type === "ready") {
+        setReady((n) => n + 1);
+        setFailed(false);
+      }
       else if (data.type === "select" && typeof data.sectionId === "string") {
         select.current(data.sectionId);
       }
@@ -65,6 +75,13 @@ export function WebPreview({
     return () => window.removeEventListener("message", receive);
   }, []);
 
+  // iframe không báo sẵn sàng thì coi như lỗi, hiện nút Thử lại (AC-19.7).
+  useEffect(() => {
+    if (ready > 0) return;
+    const timer = window.setTimeout(() => setFailed(true), LOAD_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [ready, attempt]);
+
   useEffect(() => {
     if (ready === 0) return;
     const timer = window.setTimeout(() => {
@@ -72,12 +89,13 @@ export function WebPreview({
         source: "pls-editor",
         letter: { ...doc, slug: "xemthu", expires_at: "2099-12-31T00:00:00.000Z" },
         focusId,
+        focusSeq,
         replay,
       };
       frame.current?.contentWindow?.postMessage(message, window.location.origin);
     }, SEND_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [doc, focusId, replay, ready]);
+  }, [doc, focusId, focusSeq, replay, ready]);
 
   useEffect(() => {
     const element = box.current!;
@@ -123,7 +141,6 @@ export function WebPreview({
           type="button"
           variant="outline"
           size="sm"
-          className={cn(compact && "hidden")}
           onClick={() => setReplay((n) => n + 1)}
         >
           <MailOpen /> Xem cách mở thư
@@ -139,6 +156,38 @@ export function WebPreview({
         className="relative flex min-h-0 flex-1 items-start justify-center overflow-hidden bg-canvas"
       >
         {/* Khung ngoài giữ đúng kích thước sau khi thu nhỏ để canh giữa được. */}
+        {ready === 0 && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-canvas p-6 text-center">
+            {failed ? (
+              <>
+                <p role="alert" className="text-sm">
+                  Chưa tải được bản xem trước. Hãy kiểm tra mạng rồi thử lại.
+                </p>
+                <Button
+                  type="button"
+                  className="h-11"
+                  onClick={() => {
+                    setFailed(false);
+                    setAttempt((n) => n + 1);
+                  }}
+                >
+                  Thử lại
+                </Button>
+              </>
+            ) : (
+              <div role="status" className="w-full max-w-xs space-y-3">
+                <span className="sr-only">Đang tải bản xem trước</span>
+                {["h-8 w-2/3", "h-40 w-full", "h-5 w-5/6", "h-5 w-1/2"].map((size) => (
+                  <div
+                    key={size}
+                    aria-hidden
+                    className={cn("animate-pulse rounded-lg bg-card motion-reduce:animate-none", size)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <div
           className={cn(
             "overflow-hidden bg-background",
@@ -150,6 +199,7 @@ export function WebPreview({
           }}
         >
           <iframe
+            key={attempt}
             ref={frame}
             src={PREVIEW_PATH}
             title={`Xem trước trang web cỡ ${size.label}`}
