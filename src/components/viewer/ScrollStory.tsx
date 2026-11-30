@@ -11,7 +11,7 @@ import {
 } from "react";
 import { parseLocalDate } from "@/lib/local-date";
 import { cn } from "@/lib/utils";
-import { isSectionEmpty } from "@/lib/web-sections";
+import { isSectionEmpty, SECTION_LABELS } from "@/lib/web-sections";
 import { cssFontVar, type ResolvedWebStyle } from "@/lib/web-styles";
 import type {
   CounterMode,
@@ -452,11 +452,14 @@ export function ScrollStory({
   recipient,
   resolvedStyle,
   preview,
+  editing = false,
 }: {
   letter: PublicLetter;
   recipient: string;
   resolvedStyle: ResolvedWebStyle;
   preview?: boolean;
+  /** Chỉ trong trình soạn: phần đang bật mà trống hiện khung giữ chỗ để bấm vào (AC-19.3). */
+  editing?: boolean;
 }) {
   const { blocks, senderName, sections = [] } = letter.web_config;
   const name = recipient || letter.web_config.recipientName;
@@ -467,7 +470,10 @@ export function ScrollStory({
       blocks.reply?.enabled,
   );
 
-  const visibleSections = sections.filter((s) => s.enabled && !isSectionEmpty(s, hasBlocks));
+  // Trang người nhận luôn ẩn phần trống.
+  const visibleSections = sections.filter(
+    (s) => s.enabled && (editing || !isSectionEmpty(s, hasBlocks)),
+  );
   const {
     theme,
     accent,
@@ -521,6 +527,21 @@ export function ScrollStory({
 
       <main className="relative z-20 mx-auto flex w-full max-w-3xl flex-col gap-14 px-4 pt-[max(2.5rem,env(safe-area-inset-top))] sm:gap-20 sm:px-8">
         {visibleSections.map((section) => {
+          if (editing && isSectionEmpty(section, hasBlocks)) {
+            return (
+              <section data-section-id={section.id} key={section.id} className="py-2">
+                <div
+                  className="space-y-1 rounded-2xl border-2 border-dashed p-6 text-center"
+                  style={{ borderColor: t.border, color: t.muted }}
+                >
+                  <p className="font-medium" style={{ color: t.ink }}>
+                    {SECTION_LABELS[section.type]}
+                  </p>
+                  <p className="text-sm">Chạm để thêm nội dung</p>
+                </div>
+              </section>
+            );
+          }
           switch (section.type) {
             case "hero":
               return (

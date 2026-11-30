@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isBridgeMessage, type FromPreview, type ToPreview } from "@/lib/preview-bridge";
 import { LetterExperience } from "./LetterExperience";
 
 /** Phía trong iframe: vẽ bản nháp bằng đúng thành phần của trang người nhận. */
 export function DraftPreview() {
   const [message, setMessage] = useState<ToPreview>();
+  const interactive = useRef(false);
+  useEffect(() => {
+    interactive.current = Boolean(message?.interactive);
+  });
 
   useEffect(() => {
     const parent = window.parent === window ? null : window.parent;
@@ -28,20 +32,36 @@ export function DraftPreview() {
       }
     };
     document.addEventListener("click", stayHere, true);
-    // Bấm vào một phần thì báo trình soạn mở ô sửa. Không chặn sự kiện để nút trong phần vẫn chạy.
+    // Chế độ Sửa (AC-19.2): bấm vào một phần chỉ chọn phần đó. Chặn sự kiện ở pha capture của
+    // document, trước khi React nhận, để nút Đồng ý, thẻ cào, ô nhập trong phần không chạy.
+    // Chế độ Bấm thử: để nguyên, tương tác như người nhận.
+    const sectionOf = (event: Event) =>
+      (event.target as Element | null)?.closest?.("[data-section-id]") ?? null;
     const pick = (event: MouseEvent) => {
-      const sectionId = (event.target as Element)
-        .closest?.("[data-section-id]")
-        ?.getAttribute("data-section-id");
+      if (interactive.current) return;
+      const section = sectionOf(event);
+      if (!section) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const sectionId = section.getAttribute("data-section-id");
       if (!sectionId) return;
       const select: FromPreview = { source: "pls-preview", type: "select", sectionId };
       parent?.postMessage(select, origin);
     };
-    document.addEventListener("click", pick);
+    const hold = (event: Event) => {
+      if (interactive.current || !sectionOf(event)) return;
+      event.stopPropagation();
+      // Không cho focus vào ô nhập của người nhận. Không chặn touchstart để vẫn cuộn được.
+      if (event.type === "mousedown") event.preventDefault();
+    };
+    const holdTypes = ["pointerdown", "mousedown", "touchstart"] as const;
+    document.addEventListener("click", pick, true);
+    for (const type of holdTypes) document.addEventListener(type, hold, { capture: true, passive: false });
     return () => {
       window.removeEventListener("message", receive);
       document.removeEventListener("click", stayHere, true);
-      document.removeEventListener("click", pick);
+      document.removeEventListener("click", pick, true);
+      for (const type of holdTypes) document.removeEventListener(type, hold, true);
     };
   }, []);
 
@@ -61,16 +81,23 @@ export function DraftPreview() {
   if (!message) {
     return <p className="p-8 text-center text-sm text-muted-foreground">Đang chờ trình thiết kế...</p>;
   }
-  const highlight = focusId
-    ? `[data-section-id="${CSS.escape(focusId)}"] { outline: 2px solid #8E2424; outline-offset: 6px; }`
-    : "";
+  const editing = !message.interactive;
+  const highlight =
+    editing && focusId
+      ? `[data-section-id="${CSS.escape(focusId)}"] { outline: 2px solid #8E2424; outline-offset: 6px; }`
+      : "";
   return (
     <>
       {/* Chỉ có trong khung xem trước của trình soạn: viền gợi ý phần bấm để sửa. */}
       <style>{`
-        [data-section-id] { cursor: pointer; border-radius: 12px; }
+        ${
+          editing
+            ? `[data-section-id] { cursor: pointer; border-radius: 12px; }
+        [data-section-id] * { cursor: pointer !important; }
         @media (hover: hover) {
           [data-section-id]:hover { outline: 2px dashed rgba(142, 36, 36, 0.35); outline-offset: 6px; }
+        }`
+            : ""
         }
         ${highlight}
       `}</style>
@@ -78,6 +105,7 @@ export function DraftPreview() {
       key={message.replay}
       letter={message.letter}
       recipient=""
+        editing={editing}
       preview
         initialStep={message.replay === 0 ? "open" : "sealed"}
       />

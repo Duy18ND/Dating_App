@@ -22,11 +22,13 @@ export function LetterContent({
   letter,
   recipient,
   preview,
+  editing,
   styleOverride,
 }: {
   letter: PublicLetter;
   recipient: string;
   preview?: boolean;
+  editing?: boolean;
   styleOverride?: WebStyleConfig;
 }) {
   const origin = useSyncExternalStore(
@@ -45,6 +47,7 @@ export function LetterContent({
         recipient={recipient}
         resolvedStyle={resolvedStyle}
         preview={preview}
+        editing={editing}
       />
     );
   }

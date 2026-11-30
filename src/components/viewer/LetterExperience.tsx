@@ -37,12 +37,15 @@ export function LetterExperience({
   letter,
   recipient,
   preview,
+  editing,
   styleOverride,
   initialStep = "sealed",
 }: {
   letter: PublicLetter;
   recipient: string;
   preview?: boolean;
+  /** Trong khung xem trước của trình soạn, chế độ Sửa: hiện khung giữ chỗ cho phần trống. */
+  editing?: boolean;
   styleOverride?: WebStyleConfig;
   initialStep?: Step;
 }) {
@@ -203,6 +206,7 @@ export function LetterExperience({
             letter={letter}
             recipient={recipient}
             preview={preview}
+            editing={editing}
             styleOverride={styleOverride}
           />
         </div>

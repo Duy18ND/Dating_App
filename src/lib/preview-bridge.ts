@@ -14,12 +14,24 @@ export type ToPreview = {
   focusSeq?: number;
   /** 0: hiện luôn trang đã mở. Tăng lên: đóng phong bì lại để xem cách mở thư. */
   replay: number;
+  /** true: tương tác như người nhận (Bấm thử). false: bấm vào phần chỉ để chọn phần đó. */
+  interactive?: boolean;
 };
 
 export type FromPreview =
   | { source: "pls-preview"; type: "ready" }
   /** Người soạn bấm vào một phần trong khung xem trước: mở ô sửa phần đó. */
   | { source: "pls-preview"; type: "select"; sectionId: string };
+
+/**
+ * Đọc id phần trong tin "select" của iframe. Chỉ nhận id có thật trong danh sách phần,
+ * mọi dữ liệu khác bị bỏ qua (AC-19.9). Gọi sau isBridgeMessage.
+ */
+export function selectedSectionId(data: unknown, sectionIds: readonly string[]): string | null {
+  const message = data as { type?: unknown; sectionId?: unknown } | null;
+  if (message?.type !== "select" || typeof message.sectionId !== "string") return null;
+  return sectionIds.includes(message.sectionId) ? message.sectionId : null;
+}
 
 /** Chỉ nhận tin cùng origin, từ đúng cửa sổ mong đợi. */
 export function isBridgeMessage(

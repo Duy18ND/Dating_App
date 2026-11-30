@@ -1,12 +1,13 @@
 "use client";
 
-import { MailOpen, Monitor, Smartphone } from "lucide-react";
+import { Hand, MailOpen, Monitor, Smartphone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useEditorStore } from "@/lib/editor/store";
 import {
   isBridgeMessage,
   PREVIEW_PATH,
+  selectedSectionId,
   type FromPreview,
   type ToPreview,
 } from "@/lib/preview-bridge";
@@ -39,6 +40,11 @@ export function WebPreview({
   const doc = useEditorStore((s) => s.doc);
   const [device, setDevice] = useState<Device>("phone");
   const [replay, setReplay] = useState(0);
+  const [tryOut, setTryOut] = useState(false);
+  const sectionIds = useRef<string[]>([]);
+  useEffect(() => {
+    sectionIds.current = doc.web_config.sections?.map((s) => s.id) ?? [];
+  });
   const [ready, setReady] = useState(0);
   const [failed, setFailed] = useState(false);
   // Đổi key để tải lại iframe khi bấm "Thử lại".
@@ -67,9 +73,8 @@ export function WebPreview({
         setReady((n) => n + 1);
         setFailed(false);
       }
-      else if (data.type === "select" && typeof data.sectionId === "string") {
-        select.current(data.sectionId);
-      }
+      const id = selectedSectionId(data, sectionIds.current);
+      if (id) select.current(id);
     };
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
@@ -91,11 +96,12 @@ export function WebPreview({
         focusId,
         focusSeq,
         replay,
+        interactive: tryOut,
       };
       frame.current?.contentWindow?.postMessage(message, window.location.origin);
     }, SEND_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [doc, focusId, focusSeq, replay, ready]);
+  }, [doc, focusId, focusSeq, replay, ready, tryOut]);
 
   useEffect(() => {
     const element = box.current!;
@@ -116,7 +122,19 @@ export function WebPreview({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center justify-center gap-2 border-b bg-card px-3 py-1.5">
-        <p className="text-xs text-muted-foreground">Bấm vào một phần trên trang để sửa</p>
+        <p className="text-xs text-muted-foreground">
+          {tryOut ? "Đang bấm thử như người nhận (không ghi phản hồi)" : "Bấm vào một phần trên trang để sửa"}
+        </p>
+        <Button
+          type="button"
+          variant={tryOut ? "default" : "outline"}
+          size="sm"
+          aria-pressed={tryOut}
+          title="Bấm thử nút, thẻ cào, bình chọn như người nhận"
+          onClick={() => setTryOut((value) => !value)}
+        >
+          <Hand /> Bấm thử
+        </Button>
         <div
           role="group"
           aria-label="Cỡ màn hình xem trước"
