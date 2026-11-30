@@ -80,7 +80,7 @@
 ### 5D — P2: Template library (FR-21)
 | Task | Scope | Acceptance Criteria | Owner | Est (h) | After |
 |---|---|---|---|---|---|
-| `T-69` | **P2** · Template registry | Turn `templates.ts` into a registry of variants (`id`, occasion = one of the 4 `template_type`, name, description, tags); the 4 current templates become the defaults; AC-21.1–21.2: schema/QR/font/sticker/no-upload checks over the whole registry, `createFromTemplate` output unchanged for the 4 defaults; no DB change | **Opus** | 2.5 | `T-61` |
+| `T-69` ✅ `6fd8db8` | **P2** · Template registry | Turn `templates.ts` into a registry of variants (`id`, occasion = one of the 4 `template_type`, name, description, tags); the 4 current templates become the defaults; AC-21.1–21.2: schema/QR/font/sticker/no-upload checks over the whole registry, `createFromTemplate` output unchanged for the 4 defaults; no DB change | **Opus** | 2.5 | `T-61` |
 | `T-70` | **P2 (wait for C-10)** · New template content | Gemini drafts content per occasion using `docs/GEMINI_PROMPTS.md` (number per occasion set by the owner, SRS C-10); no uploaded images; wired into the registry; all registry tests pass | **Project Owner** (Gemini) + **Sonnet** | 4 | `T-69` |
 | `T-71` | **P2** · Template library in the editor | AC-21.3–21.4: filter by occasion, lazy thumbnails, empty-filter message, "Xem thử trang web", confirm before replacing unsaved work, published letters keep their occasion; 360px one column; keyboard | **Sonnet** | 3 | `T-69` |
 | `T-72` | **P2** · Template library on the home page + preview route | AC-21.3, AC-21.5: home gallery with occasion filter and lazy thumbnails; `/xem-thu/[mau]` accepts variant ids and keeps the 4 old paths; no login, no DB writes | **Sonnet** | 3 | `T-71` |
