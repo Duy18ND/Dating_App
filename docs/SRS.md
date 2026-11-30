@@ -401,17 +401,19 @@ Mở rộng cho FR-19: thêm tin nhắn iframe → trình soạn `{ source: 'pls
 
 ## 7. Cần chủ dự án chốt
 
-| Mã | Điểm lệch / câu hỏi | Hiện trạng code | Quyết định đã ghi | Đề xuất của người viết |
-|---|---|---|---|---|
-| C-01 | Số ảnh tối đa trang web | `maxWebImages = 12` (thêm Photobooth 8 ảnh) | CLAUDE.md v1.2: 8 | Chốt 12 thì cập nhật CLAUDE.md và ghi chú giới hạn upload 20/giờ; chốt 8 thì sửa `LIMITS` và kiểm thư đã lưu quá 8 ảnh |
-| C-02 | Khung tự do (board) | Dữ liệu và hiển thị còn; trình soạn đã gỡ phần tạo/thiết kế (commit `f2d25de`), chỉ còn nút xóa | CLAUDE.md: có Khung tự do, tối đa 3, dùng lại trình soạn thiệp | Chọn: bỏ hẳn (cập nhật CLAUDE.md, giữ hiển thị cho thư cũ) hoặc đưa lại vào FR-19 (task T-78, cùng C-01) |
-| C-03 | Ủng hộ | Một ảnh `donate-qr.jpg`, chỉ có 'Lưu ảnh QR', không Copy STK | CLAUDE.md quy tắc 3: `donate-qr-*.webp` + Lưu ảnh + Copy STK | Làm theo CLAUDE.md (task T-74) khi chủ dự án gửi ảnh WebP và thông tin hiển thị |
-| C-04 | Nhạc | Có nhạc tự tải lên (<= 5 MB, cắt đoạn); 8 bài có sẵn là file WAV trong repo | SRS cũ: tải MP3 riêng để V2; nhạc MP3 128 kbps trên R2 | Xác nhận giữ nhạc tự tải lên; xác nhận nguồn và quyền dùng 8 bài; cân nhắc nén sang MP3 để nhẹ trang |
-| C-05 | Lời kết trang cuộn | Không còn 'Xem lại tấm thiệp', dòng credit, gợi ý quay màn hình (commit `8f69efb`) | SRS cũ 1.2 (vòng lặp lan truyền cần credit); CLAUDE.md: web gợi ý và nhắc hạn | Đưa lại dòng credit nhỏ và nhắc hạn ở cuối trang (task T-75) nếu đồng ý |
-| C-06 | Cộng đồng trang chủ | Đánh giá hiện ngay, không kiểm duyệt; lượt truy cập không giới hạn | Chưa có | Thêm giới hạn lượt truy cập và cơ chế ẩn/duyệt đánh giá (task T-77) |
-| C-07 | Nơi chạy production và lịch cron | Có cấu hình Cloudflare Workers (OpenNext). Route cron ghi chú 'Vercel Cron (vercel.json)' nhưng repo không có `vercel.json`, `wrangler.jsonc` cũng không có lịch chạy: hiện **không có gì gọi** `/api/cron/cleanup`, nên thư quá 60 ngày và ảnh mồ côi chưa được dọn tự động | SRS/BACKLOG cũ nói Vercel; CLAUDE.md giữ hạn xóa 60 ngày | Chốt một nơi chạy, rồi cấu hình lịch gọi cron có `CRON_SECRET` trước T-25 (task T-76) |
-| C-08 | Sửa chữ trực tiếp trên bản xem trước trang web | Chưa có | Chưa có | Đợt này chỉ làm bấm chọn phần (FR-19); sửa trực tiếp để sau khi FR-19 ổn |
-| C-09 | Phạm vi hiệu ứng | Đợt 1 đủ | SRS v1.6 có danh sách đợt 2 | Làm bảng FR-20 trước; 4 phong cách đợt 2 và hiệu ứng khác cần chủ dự án chọn |
-| C-10 | Thư viện mẫu | 4 mẫu | Chưa có | Chốt số mẫu mỗi dịp cho đợt đầu; không lưu id mẫu vào thư (không cần đổi dữ liệu) trừ khi cần thống kê |
-| C-11 | Mức WCAG | Chưa chốt (PRODUCT.md) | — | WCAG 2.1 AA cho giao diện mới |
-| C-12 | Cử chỉ 2 ngón trên canvas điện thoại | 2 ngón co giãn/xoay phần tử đang chọn | — | Giữ; phóng to khung nhìn bằng nút (FR-18). Chụm 2 ngón ở vùng trống để phóng to: chỉ thêm nếu chủ dự án muốn |
+Chủ dự án đã chốt C-01 → C-12 theo đề xuất ngày 30/11/2026 (cột cuối). Riêng C-04 còn chờ xác nhận quyền dùng nhạc.
+
+| Mã | Điểm lệch / câu hỏi | Hiện trạng code | Quyết định đã ghi | Đề xuất của người viết | Quyết định (30/11/2026) |
+|---|---|---|---|---|---|
+| C-01 | Số ảnh tối đa trang web | `maxWebImages = 12` (thêm Photobooth 8 ảnh) | CLAUDE.md v1.2: 8 | Chốt 12 thì cập nhật CLAUDE.md và ghi chú giới hạn upload 20/giờ; chốt 8 thì sửa `LIMITS` và kiểm thư đã lưu quá 8 ảnh | Giữ 12 ảnh trang web (Photobooth tối đa 8). Đã sửa CLAUDE.md. |
+| C-02 | Khung tự do (board) | Dữ liệu và hiển thị còn; trình soạn đã gỡ phần tạo/thiết kế (commit `f2d25de`), chỉ còn nút xóa | CLAUDE.md: có Khung tự do, tối đa 3, dùng lại trình soạn thiệp | Chọn: bỏ hẳn (cập nhật CLAUDE.md, giữ hiển thị cho thư cũ) hoặc đưa lại vào FR-19 (task T-78, cùng C-01) | Bỏ Khung tự do khỏi trình soạn; chỉ hiển thị khung của thư cũ tới khi hết hạn, sau đó xóa code. |
+| C-03 | Ủng hộ | Một ảnh `donate-qr.jpg`, chỉ có 'Lưu ảnh QR', không Copy STK | CLAUDE.md quy tắc 3: `donate-qr-*.webp` + Lưu ảnh + Copy STK | Làm theo CLAUDE.md (task T-74) khi chủ dự án gửi ảnh WebP và thông tin hiển thị | Ảnh `donate-qr-bank.webp` + 'Lưu ảnh QR' + 'Copy STK'; thông tin tài khoản đọc từ `NEXT_PUBLIC_DONATE_*`. |
+| C-04 | Nhạc | Có nhạc tự tải lên (<= 5 MB, cắt đoạn); 8 bài có sẵn là file WAV trong repo | SRS cũ: tải MP3 riêng để V2; nhạc MP3 128 kbps trên R2 | Xác nhận giữ nhạc tự tải lên; xác nhận nguồn và quyền dùng 8 bài; cân nhắc nén sang MP3 để nhẹ trang | Giữ nhạc tự tải lên. 8 bài có sẵn chỉ giữ khi chủ dự án xác nhận quyền dùng; nén sang MP3 sau. **Chờ xác nhận quyền dùng.** |
+| C-05 | Lời kết trang cuộn | Không còn 'Xem lại tấm thiệp', dòng credit, gợi ý quay màn hình (commit `8f69efb`) | SRS cũ 1.2 (vòng lặp lan truyền cần credit); CLAUDE.md: web gợi ý và nhắc hạn | Đưa lại dòng credit nhỏ và nhắc hạn ở cuối trang (task T-75) nếu đồng ý | Đưa lại nhắc hạn 60 ngày và dòng credit nhỏ cuối trang; không đưa lại nút 'Xem lại tấm thiệp'. |
+| C-06 | Cộng đồng trang chủ | Đánh giá hiện ngay, không kiểm duyệt; lượt truy cập không giới hạn | Chưa có | Thêm giới hạn lượt truy cập và cơ chế ẩn/duyệt đánh giá (task T-77) | Đánh giá phải duyệt mới hiện (cột `approved`, duyệt trong Supabase); lượt truy cập tối đa 3 lần/IP/giờ. |
+| C-07 | Nơi chạy production và lịch cron | Có cấu hình Cloudflare Workers (OpenNext). Route cron ghi chú 'Vercel Cron (vercel.json)' nhưng repo không có `vercel.json`, `wrangler.jsonc` cũng không có lịch chạy: hiện **không có gì gọi** `/api/cron/cleanup`, nên thư quá 60 ngày và ảnh mồ côi chưa được dọn tự động | SRS/BACKLOG cũ nói Vercel; CLAUDE.md giữ hạn xóa 60 ngày | Chốt một nơi chạy, rồi cấu hình lịch gọi cron có `CRON_SECRET` trước T-25 (task T-76) | Production trên Cloudflare Workers; GitHub Actions gọi `/api/cron/cleanup` mỗi ngày (cần secret `SITE_URL`, `CRON_SECRET`). |
+| C-08 | Sửa chữ trực tiếp trên bản xem trước trang web | Chưa có | Chưa có | Đợt này chỉ làm bấm chọn phần (FR-19); sửa trực tiếp để sau khi FR-19 ổn | Chưa làm; sửa trong bảng thuộc tính. |
+| C-09 | Phạm vi hiệu ứng | Đợt 1 đủ | SRS v1.6 có danh sách đợt 2 | Làm bảng FR-20 trước; 4 phong cách đợt 2 và hiệu ứng khác cần chủ dự án chọn | Chỉ danh sách đợt 2 trong FR-20; tối đa một lớp hạt cùng lúc. |
+| C-10 | Thư viện mẫu | 4 mẫu | Chưa có | Chốt số mẫu mỗi dịp cho đợt đầu; không lưu id mẫu vào thư (không cần đổi dữ liệu) trừ khi cần thống kê | 3 mẫu trang mỗi dịp (12 mẫu); không lưu id mẫu vào thư. |
+| C-11 | Mức WCAG | Chưa chốt (PRODUCT.md) | — | WCAG 2.1 AA cho giao diện mới | WCAG 2.2 AA. |
+| C-12 | Cử chỉ 2 ngón trên canvas điện thoại | 2 ngón co giãn/xoay phần tử đang chọn | — | Giữ; phóng to khung nhìn bằng nút (FR-18). Chụm 2 ngón ở vùng trống để phóng to: chỉ thêm nếu chủ dự án muốn | Phóng khung bằng nút; giữ 2 ngón cho co giãn/xoay phần tử. |

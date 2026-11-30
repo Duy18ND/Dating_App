@@ -94,4 +94,4 @@ Tài liệu này hướng dẫn từng bước để kết nối **Supabase**, c
      - `IP_HASH_SALT`, `CRON_SECRET` *(chuỗi ngẫu nhiên dài, ví dụ sinh bằng `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`; Vercel tự truyền `CRON_SECRET` cho cron trong `vercel.json`)*
      - `NEXT_PUBLIC_SITE_URL` *(domain chính thức, ví dụ `https://your-app.vercel.app`)*
      - Các biến `NEXT_PUBLIC_DONATE_*` *(tùy chọn, để trống sẽ tự ẩn)*
-   - Bấm **Deploy**. Vercel sẽ tự động kích hoạt cron dọn ảnh mồ côi hằng ngày (`0 19 * * *` → `/api/cron/cleanup`) theo `vercel.json`.
+   - Lịch dọn dữ liệu hằng ngày chạy bằng GitHub Actions (`.github/workflows/cleanup.yml`, `0 19 * * *` → `/api/cron/cleanup`). Thêm 2 secret của repo: `SITE_URL` (địa chỉ web) và `CRON_SECRET` (trùng giá trị trên máy chủ).

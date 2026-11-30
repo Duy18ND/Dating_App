@@ -89,10 +89,10 @@
 ### 5E — P1: Gaps between code and decisions (wait for SRS §7)
 | Task | Scope | Acceptance Criteria | Owner | Est (h) | After |
 |---|---|---|---|---|---|
-| `T-74` | **P1 (wait for C-03)** · Donate per CLAUDE.md rule 3 | `public/donate-qr-*.webp` + "Lưu ảnh QR" + "Copy số tài khoản" (bank name, account number, holder, no personal phone); 44px buttons; works in in-app browsers | **Sonnet** | 1 | owner sends assets |
-| `T-75` | **P1 (wait for C-05)** · Story ending footer | Small credit link back to the home page and the 60-day / screen-record reminder with the deletion date at the end of `/l/[slug]`; does not show in `/xem-thu` as a real date; readable at 360px | **Sonnet** | 1 | C-05 |
-| `T-76` | **P1 (wait for C-07)** · Schedule the cleanup cron | Pick one production host; schedule `GET /api/cron/cleanup` daily with `Authorization: Bearer $CRON_SECRET`; verify one run deletes an expired test letter and an orphan upload; update the stale `vercel.json` comment in the route. **Must be done before `T-25`** | **Opus** | 1.5 | C-07 |
-| `T-77` | **P1 (wait for C-06)** · Community abuse limits | Rate-limit `POST /api/community/visit`; owner can hide a review (or reviews need approval, per decision); tests | **Opus** | 1.5 | C-06 |
+| `T-74` 🟡 `dd05ecd` | **P1 (wait for C-03)** · Donate per CLAUDE.md rule 3 | `public/donate-qr-*.webp` + "Lưu ảnh QR" + "Copy số tài khoản" (bank name, account number, holder, no personal phone); 44px buttons; works in in-app browsers | **Sonnet** | 1 | owner sends assets |
+| `T-75` 🟡 `dd05ecd` | **P1 (wait for C-05)** · Story ending footer | Small credit link back to the home page and the 60-day / screen-record reminder with the deletion date at the end of `/l/[slug]`; does not show in `/xem-thu` as a real date; readable at 360px | **Sonnet** | 1 | C-05 |
+| `T-76` 🟡 `dd05ecd` | **P1 (wait for C-07)** · Schedule the cleanup cron | Pick one production host; schedule `GET /api/cron/cleanup` daily with `Authorization: Bearer $CRON_SECRET`; verify one run deletes an expired test letter and an orphan upload; update the stale `vercel.json` comment in the route. **Must be done before `T-25`** | **Opus** | 1.5 | C-07 |
+| `T-77` 🟡 `dd05ecd` | **P1 (wait for C-06)** · Community abuse limits | Rate-limit `POST /api/community/visit`; owner can hide a review (or reviews need approval, per decision); tests | **Opus** | 1.5 | C-06 |
 | `T-78` | **P1 (wait for C-01, C-02)** · Align limits & freeform board | Apply the owner's choice: web image limit (8 or 12) in `LIMITS` with a check for saved letters above the limit, or update CLAUDE.md; board either removed from docs (render kept for old letters) or brought back into the FR-19 editor | **Opus** | 2 | C-01, C-02 |
 
 ## Remaining Workload & Next Prompts for Claude
