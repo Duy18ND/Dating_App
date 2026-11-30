@@ -28,9 +28,20 @@ export function DraftPreview() {
       }
     };
     document.addEventListener("click", stayHere, true);
+    // Bấm vào một phần thì báo trình soạn mở ô sửa. Không chặn sự kiện để nút trong phần vẫn chạy.
+    const pick = (event: MouseEvent) => {
+      const sectionId = (event.target as Element)
+        .closest?.("[data-section-id]")
+        ?.getAttribute("data-section-id");
+      if (!sectionId) return;
+      const select: FromPreview = { source: "pls-preview", type: "select", sectionId };
+      parent?.postMessage(select, origin);
+    };
+    document.addEventListener("click", pick);
     return () => {
       window.removeEventListener("message", receive);
       document.removeEventListener("click", stayHere, true);
+      document.removeEventListener("click", pick);
     };
   }, []);
 
@@ -49,13 +60,26 @@ export function DraftPreview() {
   if (!message) {
     return <p className="p-8 text-center text-sm text-muted-foreground">Đang chờ trình thiết kế...</p>;
   }
+  const highlight = focusId
+    ? `[data-section-id="${CSS.escape(focusId)}"] { outline: 2px solid #8E2424; outline-offset: 6px; }`
+    : "";
   return (
-    <LetterExperience
+    <>
+      {/* Chỉ có trong khung xem trước của trình soạn: viền gợi ý phần bấm để sửa. */}
+      <style>{`
+        [data-section-id] { cursor: pointer; border-radius: 12px; }
+        @media (hover: hover) {
+          [data-section-id]:hover { outline: 2px dashed rgba(142, 36, 36, 0.35); outline-offset: 6px; }
+        }
+        ${highlight}
+      `}</style>
+      <LetterExperience
       key={message.replay}
       letter={message.letter}
       recipient=""
       preview
-      initialStep={message.replay === 0 ? "open" : "sealed"}
-    />
+        initialStep={message.replay === 0 ? "open" : "sealed"}
+      />
+    </>
   );
 }

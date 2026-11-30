@@ -4,7 +4,13 @@ import { MailOpen, Monitor, Smartphone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useEditorStore } from "@/lib/editor/store";
-import { isBridgeMessage, PREVIEW_PATH, type ToPreview } from "@/lib/preview-bridge";
+import {
+  isBridgeMessage,
+  PREVIEW_PATH,
+  type FromPreview,
+  type ToPreview,
+} from "@/lib/preview-bridge";
+import { cn } from "@/lib/utils";
 
 const DEVICES = {
   phone: { label: "Điện thoại", width: 390, height: 780, icon: Smartphone },
@@ -16,12 +22,26 @@ type Device = keyof typeof DEVICES;
 const SEND_DELAY_MS = 200;
 
 /** Xem trước trang web trong iframe đúng bề rộng thiết bị rồi thu nhỏ cho vừa khung (FR-16). */
-export function WebPreview({ focusId }: { focusId: string | null }) {
+export function WebPreview({
+  focusId,
+  onSelectSection,
+  compact = false,
+}: {
+  focusId: string | null;
+  onSelectSection: (id: string) => void;
+  /** Điện thoại: ẩn bớt nút để dành chỗ cho trang. */
+  compact?: boolean;
+}) {
   const doc = useEditorStore((s) => s.doc);
   const [device, setDevice] = useState<Device>("phone");
   const [replay, setReplay] = useState(0);
   const [ready, setReady] = useState(0);
   const [scale, setScale] = useState(0);
+  const [boxHeight, setBoxHeight] = useState(0);
+  const select = useRef(onSelectSection);
+  useEffect(() => {
+    select.current = onSelectSection;
+  });
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const size = DEVICES[device];
@@ -34,7 +54,12 @@ export function WebPreview({ focusId }: { focusId: string | null }) {
         source: frame.current?.contentWindow,
         tag: "pls-preview" as const,
       };
-      if (isBridgeMessage(event, expected)) setReady((n) => n + 1);
+      if (!isBridgeMessage(event, expected)) return;
+      const data = event.data as FromPreview;
+      if (data.type === "ready") setReady((n) => n + 1);
+      else if (data.type === "select" && typeof data.sectionId === "string") {
+        select.current(data.sectionId);
+      }
     };
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
@@ -58,16 +83,27 @@ export function WebPreview({ focusId }: { focusId: string | null }) {
     const element = box.current!;
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setScale(Math.max(0, Math.min(1, width / size.width, height / size.height)));
+      // Điện thoại: vừa bề ngang, cuộn bên trong khung. PC: thu cả màn hình cho vừa.
+      const next =
+        device === "phone"
+          ? Math.min(1, width / size.width)
+          : Math.min(1, width / size.width, height / size.height);
+      setScale(Math.max(0, next));
+      setBoxHeight(height);
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [size.width, size.height]);
+  }, [device, size.width, size.height]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center justify-center gap-2 border-b bg-card px-3 py-1.5">
-        <div role="group" aria-label="Cỡ màn hình xem trước" className="flex rounded-lg border p-0.5">
+        <p className="text-xs text-muted-foreground">Bấm vào một phần trên trang để sửa</p>
+        <div
+          role="group"
+          aria-label="Cỡ màn hình xem trước"
+          className={cn("flex rounded-lg border p-0.5", compact && "hidden")}
+        >
           {(Object.keys(DEVICES) as Device[]).map((id) => {
             const Icon = DEVICES[id].icon;
             return (
@@ -83,7 +119,13 @@ export function WebPreview({ focusId }: { focusId: string | null }) {
             );
           })}
         </div>
-        <Button type="button" variant="outline" size="sm" onClick={() => setReplay((n) => n + 1)}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className={cn(compact && "hidden")}
+          onClick={() => setReplay((n) => n + 1)}
+        >
           <MailOpen /> Xem cách mở thư
         </Button>
         {replay > 0 && (
@@ -98,8 +140,14 @@ export function WebPreview({ focusId }: { focusId: string | null }) {
       >
         {/* Khung ngoài giữ đúng kích thước sau khi thu nhỏ để canh giữa được. */}
         <div
-          className="my-auto overflow-hidden rounded-lg border bg-background shadow-md"
-          style={{ width: size.width * scale, height: size.height * scale }}
+          className={cn(
+            "overflow-hidden bg-background",
+            device === "phone" ? "border-x" : "my-auto rounded-lg border shadow-md",
+          )}
+          style={{
+            width: size.width * scale,
+            height: device === "phone" ? boxHeight : size.height * scale,
+          }}
         >
           <iframe
             ref={frame}
@@ -108,7 +156,11 @@ export function WebPreview({ focusId }: { focusId: string | null }) {
             // Nhạc phát khi bấm mở phong bì trong khung xem trước.
             allow="autoplay"
             className="origin-top-left border-0"
-            style={{ width: size.width, height: size.height, transform: `scale(${scale})` }}
+            style={{
+              width: size.width,
+              height: device === "phone" && scale > 0 ? boxHeight / scale : size.height,
+              transform: `scale(${scale})`,
+            }}
           />
         </div>
       </div>

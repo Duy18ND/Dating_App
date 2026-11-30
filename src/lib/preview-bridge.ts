@@ -14,7 +14,10 @@ export type ToPreview = {
   replay: number;
 };
 
-export type FromPreview = { source: "pls-preview"; type: "ready" };
+export type FromPreview =
+  | { source: "pls-preview"; type: "ready" }
+  /** Người soạn bấm vào một phần trong khung xem trước: mở ô sửa phần đó. */
+  | { source: "pls-preview"; type: "select"; sectionId: string };
 
 /** Chỉ nhận tin cùng origin, từ đúng cửa sổ mong đợi. */
 export function isBridgeMessage(
