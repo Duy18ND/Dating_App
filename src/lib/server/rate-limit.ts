@@ -13,6 +13,8 @@ export const RATE_LIMITS = {
   respond: { max: 20, windowSeconds: HOUR, message: "Bạn gửi quá nhiều phản hồi, thử lại sau" },
   review: { max: 5, windowSeconds: HOUR, message: "Bạn gửi đánh giá hơi nhanh, thử lại sau ít phút nhé" },
   view: { max: 10, windowSeconds: HOUR, message: "Đã ghi nhận lượt mở" },
+  // Lượt truy cập trang chủ: mỗi IP tính tối đa 3 lần mỗi giờ để số liệu không bị đẩy (C-06).
+  siteVisit: { max: 3, windowSeconds: HOUR, message: "Đã ghi nhận lượt truy cập" },
 } as const;
 
 /** Trả về IP đã hash. Ném 429 nếu vượt giới hạn. `scope` tách giới hạn theo từng thư. */

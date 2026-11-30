@@ -1,0 +1,36 @@
+name: Daily cleanup
+
+# Dọn thư quá hạn 60 ngày và ảnh không gắn thư nào (C-07, chốt 30/11/2026).
+# Cần 2 secret của repo: SITE_URL (vd https://ten-app.workers.dev) và CRON_SECRET (trùng biến trên Worker).
+on:
+  schedule:
+    - cron: "0 19 * * *" # 02:00 giờ Việt Nam
+  workflow_dispatch:
+
+concurrency:
+  group: daily-cleanup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    name: Call /api/cron/cleanup
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call cleanup endpoint
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        shell: bash
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::error::Thiếu secret SITE_URL hoặc CRON_SECRET trong Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error --max-time 90 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "${SITE_URL%/}/api/cron/cleanup"
+          echo

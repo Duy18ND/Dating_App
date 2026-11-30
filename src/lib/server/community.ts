@@ -62,6 +62,8 @@ export async function getCommunityOverview(): Promise<CommunityOverview> {
     client
       .from("site_reviews")
       .select("id, author_name, rating, comment, created_at", { count: "exact" })
+      // Chỉ đánh giá đã được duyệt (C-06). Chưa chạy migration 0005 thì cột chưa có: ẩn đánh giá.
+      .eq("approved", true)
       .order("created_at", { ascending: false })
       .limit(24),
   ]);

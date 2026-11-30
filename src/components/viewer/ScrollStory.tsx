@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown, Calendar, Heart, RotateCw, Sparkles } from "lucide-react";
+import Link from "next/link";
 import {
   useEffect,
   useRef,
@@ -928,6 +929,25 @@ export function ScrollStory({
               );
           }
         })}
+
+        {/* Luôn ở cuối trang (C-05): nhắc hạn xóa và dòng dẫn về trang tạo thư. */}
+        <footer
+          className="space-y-2 border-t pt-6 text-center text-xs"
+          style={{ borderColor: t.border, color: t.muted }}
+        >
+          {!preview && formatDateVi(letter.expires_at) && (
+            <p>
+              Mẹo nhỏ: quay màn hình lại để giữ làm kỷ niệm. Thư sẽ tự xóa sau ngày{" "}
+              {formatDateVi(letter.expires_at)}.
+            </p>
+          )}
+          <p>
+            Tạo bằng Thư Nhỏ ·{" "}
+            <Link href="/" className="font-medium underline underline-offset-4" style={{ color: accent }}>
+              Làm một lá thư miễn phí
+            </Link>
+          </p>
+        </footer>
       </main>
     </div>
   );

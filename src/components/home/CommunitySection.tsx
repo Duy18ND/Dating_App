@@ -156,7 +156,7 @@ export function CommunityStatsBar() {
 
 /** Khu vực đánh giá web: danh sách đánh giá + form chấm sao viết nhận xét ngay trên trang chủ. */
 export function CommunityReviews() {
-  const { reviews, reviewCount, averageRating, reviewsReady, addReview } =
+  const { reviews, reviewCount, averageRating, reviewsReady } =
     useContext(CommunityContext);
   const [name, setName] = useState("");
   const [rating, setRating] = useState(5);
@@ -184,7 +184,6 @@ export function CommunityReviews() {
       });
       const body = (await res.json().catch(() => ({}))) as PublicSiteReview & { error?: string };
       if (!res.ok) throw new Error(body.error ?? "Chưa gửi được đánh giá, hãy thử lại.");
-      addReview(body);
       setName("");
       setComment("");
       setRating(5);
@@ -287,7 +286,7 @@ export function CommunityReviews() {
             )}
             {sent && (
               <p role="status" className="text-xs font-medium text-primary">
-                Cảm ơn bạn đã gửi đánh giá yêu thương! 💌
+                Cảm ơn bạn đã gửi đánh giá yêu thương! 💌 Đánh giá sẽ hiện sau khi được duyệt.
               </p>
             )}
             <Button

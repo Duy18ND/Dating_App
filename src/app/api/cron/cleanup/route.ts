@@ -4,7 +4,7 @@ import { ApiError, handle, json, safeEqual } from "@/lib/server/http";
 
 export const maxDuration = 60;
 
-/** Vercel Cron gọi hằng ngày (vercel.json) kèm header `Authorization: Bearer $CRON_SECRET`. */
+/** GitHub Actions gọi hằng ngày (.github/workflows/cleanup.yml) kèm `Authorization: Bearer $CRON_SECRET`. */
 export async function GET(request: Request) {
   return handle(async () => {
     const given = request.headers.get("authorization") ?? "";
