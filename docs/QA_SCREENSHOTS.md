@@ -94,11 +94,26 @@ Mở `/xem-thu/confession` → **Phong cách & Hiệu ứng** → Cách mở th�
 | F3 | Vuốt hết mép | **Quay** có tiếng | `F3-iphone.mp4`, `F3-android.mp4` | Thư mở và **nhạc phát** (AC-20.3) |
 | F4 | PC: Tab tới phong bì, nhấn Enter | Màn hình sau khi nhấn | `F4-pc.png` | Thư mở bằng bàn phím |
 | F5 | Bật "Giảm chuyển động" của hệ điều hành, chạm phong bì | Màn hình | `F5-reduced.png` | Thư mở ngay, không chạy hiệu ứng (AC-20.2) |
-| F6 | Mở danh sách Hạt nền, Chữ xuất hiện, Ảnh, Con số | Ảnh danh sách | `F6-options.png` | **Chưa** có Tuyết, Đom đóm, Bong bóng, Mờ rồi rõ, Dải phim, Vòng tròn (sẽ có ở lượt 8) |
+
+## G. Hiệu ứng mới và nút "Xem thử" (lượt 8: T-63, T-64, T-66)
+
+Chọn hiệu ứng ở `/xem-thu/confession` → **Phong cách & Hiệu ứng**; riêng G7–G9 làm trong trình soạn → **Trang web → Phong cách**.
+
+| Mã | Làm gì | Chụp | Tên file | Kết quả đúng |
+|---|---|---|---|---|
+| G1 | Hạt nền: lần lượt Tuyết rơi, Đom đóm, Bong bóng; thử cả nền sáng (Thư tay) và nền tối (Đêm sao) | Mỗi hạt một ảnh mỗi nền | `G1-<hạt>-<nền>.png` | Nhìn thấy hạt trên cả hai nền, không che mất chữ |
+| G2 | Chữ xuất hiện: Mờ rồi rõ, mở lại thư | **Quay** | `G2-phone.mp4` | Câu dẫn hiện từ mờ sang rõ |
+| G3 | Ảnh: Dải phim ngang, cuộn tới Kỷ niệm, vuốt ngang | **Quay** | `G3-phone.mp4` | Khung phim có lỗ răng cưa, vuốt ngang mượt, cả trang không bị cuộn ngang, không có thanh cuộn dọc trong dải |
+| G4 | Con số: Vòng tròn chạy, cuộn tới Con số | **Quay** | `G4-phone.mp4` | Vòng chạy từ đỉnh theo chiều kim đồng hồ rồi đầy; số đếm tăng |
+| G5 | Bật "Giảm chuyển động" rồi lặp lại G1–G4 | Ảnh kỷ niệm và con số | `G5-reduced-photos.png`, `G5-reduced-counter.png` | Không có hạt; ảnh là lưới đứng yên; vòng đầy và số cuối hiện ngay (AC-20.2) |
+| G6 | Điện thoại tầm trung: cuộn nhanh trang có hạt Bong bóng, mức Rực rỡ | **Quay** | `G6-android.mp4` | Không giật rõ rệt |
+| G7 | Trình soạn: ở mỗi nhóm hiệu ứng bấm **Xem thử** | Mỗi nhóm một ảnh/quay | `G7-<nhóm>.png` | Khung xem trước chạy lại đúng hiệu ứng và cuộn tới chỗ thấy nó (AC-20.6) |
+| G8 | Tắt phần Con số rồi bấm Xem thử ở "Hiển thị con số" | Màn hình | `G8-blocked.png` | Có dòng "Hãy bật phần Con số và điền nội dung để xem thử." |
+| G9 | Xem thử "Cách mở phong bì", rồi bấm **Về trang đã mở** | Hai ảnh | `G9-sealed.png`, `G9-back.png` | Hiện phong bì đóng; bấm nút thì quay lại trang đã mở |
 
 ## Những gì ảnh không chứng minh được
 
-Gemini không đánh giá được qua ảnh tĩnh (B1, B9, C10, F2, F3): bàn phím có mở trong **cùng một lần chạm** không, độ mượt khi kéo, nhạc có phát khi mở thư không, và cảm giác khi dùng thật. Các mục B1, B9, C10 cần video; chủ dự án tự xác nhận thêm nhạc và độ mượt.
+Gemini không đánh giá được qua ảnh tĩnh (B1, B9, C10, F2, F3, G2–G4, G6): bàn phím có mở trong **cùng một lần chạm** không, độ mượt khi kéo, nhạc có phát khi mở thư không, và cảm giác khi dùng thật. Các mục B1, B9, C10 cần video; chủ dự án tự xác nhận thêm nhạc và độ mượt.
 
 ## Mẫu báo cáo cho Gemini
 

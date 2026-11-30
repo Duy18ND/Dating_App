@@ -69,11 +69,11 @@
 ### 5C — P2: Wave 2 effects (FR-20)
 | Task | Scope | Acceptance Criteria | Owner | Est (h) | After |
 |---|---|---|---|---|---|
-| `T-62` 🟡 `734e49c` | **P2** · Data contract for wave 2 effects (done; `ready: false` on fade, filmstrip, snow, fireflies, bubbles, ring until T-63/T-64 set it true) | Add enum values (open: tear; textReveal: fade; photo: filmstrip; particle: snow, fireflies, bubbles; counter: ring) to `types/letter.ts`, Zod, `EFFECT_CATALOG` (Vietnamese labels); `randomWebStyle` also picks `garland`; AC-20.1, AC-20.8: tests that every value has a label & renderer and that old letters resolve exactly as before | **Opus** | 2 | `T-61` |
-| `T-63` | **P2** · New background particles | Snow, fireflies, bubbles in `ParticleLayer` (AC-20.4: one layer, pause when hidden, per-level counts not above current counts, off under reduced motion) | **Sonnet** | 2 | `T-62` |
-| `T-64` | **P2** · Fade text, filmstrip photos, ring counter | AC-20.2, AC-20.5: each has a static reduced-motion version; text stays fully readable by screen readers; transform/opacity only; 360px | **Sonnet** | 3 | `T-62` |
+| `T-62` 🟡 `734e49c` | **P2** · Data contract for wave 2 effects (done; all values enabled in turn 8) | Add enum values (open: tear; textReveal: fade; photo: filmstrip; particle: snow, fireflies, bubbles; counter: ring) to `types/letter.ts`, Zod, `EFFECT_CATALOG` (Vietnamese labels); `randomWebStyle` also picks `garland`; AC-20.1, AC-20.8: tests that every value has a label & renderer and that old letters resolve exactly as before | **Opus** | 2 | `T-61` |
+| `T-63` 🟡 `eb096fd` | **P2** · New background particles | Snow, fireflies, bubbles in `ParticleLayer` (AC-20.4: one layer, pause when hidden, per-level counts not above current counts, off under reduced motion) | **Sonnet** | 2 | `T-62` |
+| `T-64` 🟡 `eb096fd` | **P2** · Fade text, filmstrip photos, ring counter | AC-20.2, AC-20.5: each has a static reduced-motion version; text stays fully readable by screen readers; transform/opacity only; 360px | **Sonnet** | 3 | `T-62` |
 | `T-65` 🟡 `734e49c` | **P2** · "Tear the envelope edge" open effect | AC-20.3: swipe gesture plus button/Enter alternative, audio `play()` inside the user gesture (test on iOS), reduced motion opens instantly; does not block other controls | **Opus** | 3 | `T-62` |
-| `T-66` | **P2** · Try-out button per effect | AC-20.6: "Xem thử" plays the effect in the preview; reduced motion shows a still + description; keyboard reachable | **Sonnet** | 2 | `T-63`, `T-64`, `T-65` |
+| `T-66` 🟡 `e8bd177` | **P2** · Try-out button per effect | AC-20.6: "Xem thử" plays the effect in the preview; reduced motion shows a still + description; keyboard reachable | **Sonnet** | 2 | `T-63`, `T-64`, `T-65` |
 | `T-67` | **P2** · Lazy-load effect code (moved after turn 8, needs T-66) | AC-20.7: `/l/[slug]` loads only the effects the letter uses; record JS size of `/l/[slug]` before/after in the PR | **Opus** | 2 | `T-66` |
 | `T-68` | **P2 (wait for C-09)** · Wave 2 themes | Only after the owner picks them (SRS C-09): add via `WEB_THEME_REGISTRY`; accent contrast ≥ 3:1; old letters keep their theme | **Sonnet** | 4 | `T-62` |
 
