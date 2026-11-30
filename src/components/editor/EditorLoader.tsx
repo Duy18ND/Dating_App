@@ -16,7 +16,8 @@ import { EditorShell } from "./EditorShell";
 export function EditorLoader() {
   const query = useSearchParams();
   const letterId = query.get("id");
-  const template = findTemplate(query.get("template"))?.type ?? "confession";
+  // Id mẫu trong thư viện (FR-21); tên dịp cũ vẫn trỏ về mẫu mặc định của dịp.
+  const template = findTemplate(query.get("template"))?.id ?? "confession";
   const key = letterId ? `id:${letterId}` : `template:${template}`;
   const [loaded, setLoaded] = useState<{ key: string; error?: string }>();
 

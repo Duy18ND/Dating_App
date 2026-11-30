@@ -1,0 +1,1135 @@
+{
+ "confession": {
+  "template_type": "confession",
+  "title": "Gửi cậu một điều nhỏ",
+  "canvas_data": {
+   "version": 2,
+   "width": 1760,
+   "height": 1240,
+   "faces": {
+    "front": {
+     "background": {
+      "type": "preset",
+      "value": "cream",
+      "overlayOpacity": 0
+     },
+     "elements": [
+      {
+       "rotation": 0,
+       "type": "svg_icon",
+       "iconId": "sparkle",
+       "x": 660,
+       "y": 176,
+       "width": 80,
+       "height": 80,
+       "fill": "#C8A882",
+       "id": "confession-front-0",
+       "zIndex": 0
+      },
+      {
+       "rotation": 0,
+       "type": "svg_icon",
+       "iconId": "heart",
+       "x": 800,
+       "y": 146,
+       "width": 160,
+       "height": 160,
+       "fill": "#8E2424",
+       "id": "confession-front-1",
+       "zIndex": 1
+      },
+      {
+       "rotation": 0,
+       "type": "svg_icon",
+       "iconId": "sparkle",
+       "x": 1020,
+       "y": 176,
+       "width": 80,
+       "height": 80,
+       "fill": "#C8A882",
+       "id": "confession-front-2",
+       "zIndex": 2
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 380,
+       "text": "Gửi cậu\nmột điều nhỏ",
+       "fontSize": 160,
+       "fontFamily": "Charm",
+       "fill": "#8E2424",
+       "align": "center",
+       "x": 180,
+       "width": 1400,
+       "id": "confession-front-3",
+       "zIndex": 3
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 876,
+       "text": "Chỉ dành riêng cho người đang cầm tấm thiệp này",
+       "fontSize": 54,
+       "fontFamily": "Cormorant Garamond",
+       "fill": "#5C524B",
+       "align": "center",
+       "x": 180,
+       "width": 1400,
+       "id": "confession-front-4",
+       "zIndex": 4
+      },
+      {
+       "rotation": 0,
+       "type": "svg_icon",
+       "iconId": "heart-line",
+       "x": 840,
+       "y": 996,
+       "width": 80,
+       "height": 80,
+       "fill": "#C8A882",
+       "id": "confession-front-5",
+       "zIndex": 5
+      }
+     ]
+    },
+    "inside": {
+     "background": {
+      "type": "preset",
+      "value": "cream",
+      "overlayOpacity": 0
+     },
+     "elements": [
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 124,
+       "text": "Gửi cậu,",
+       "fontSize": 76,
+       "fontFamily": "Charm",
+       "fill": "#8E2424",
+       "align": "left",
+       "x": 120,
+       "width": 1160,
+       "id": "confession-inside-0",
+       "zIndex": 0
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 244,
+       "text": "Có một bản nhạc và vài điều nhỏ\nmình muốn gửi riêng cho cậu.",
+       "fontSize": 52,
+       "fontFamily": "Cormorant Garamond",
+       "fill": "#5C524B",
+       "align": "left",
+       "x": 120,
+       "width": 1160,
+       "id": "confession-inside-1",
+       "zIndex": 1
+      },
+      {
+       "rotation": 0,
+       "type": "qr_code",
+       "x": 1360,
+       "y": 120,
+       "width": 280,
+       "height": 280,
+       "fill": "#8E2424",
+       "iconId": "heart",
+       "id": "confession-inside-2",
+       "zIndex": 2
+      },
+      {
+       "rotation": 0,
+       "type": "lined_area",
+       "lineStyle": "ruled",
+       "x": 120,
+       "y": 452,
+       "width": 1520,
+       "height": 480,
+       "fill": "#7A7067",
+       "id": "confession-inside-3",
+       "zIndex": 3
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 970,
+       "text": "Ký tên,",
+       "fontSize": 52,
+       "fontFamily": "Dancing Script",
+       "fill": "#7A7067",
+       "align": "right",
+       "x": 1020,
+       "width": 620,
+       "id": "confession-inside-4",
+       "zIndex": 4
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 1042,
+       "text": "— Tên của bạn",
+       "fontSize": 66,
+       "fontFamily": "Dancing Script",
+       "fill": "#8E2424",
+       "align": "right",
+       "x": 1020,
+       "width": 620,
+       "id": "confession-inside-5",
+       "zIndex": 5
+      }
+     ]
+    }
+   },
+   "writingPage": {
+    "paper": "ruled",
+    "color": "#FDFBF7"
+   },
+   "letter": {
+    "paper": "ruled",
+    "greeting": "Gửi",
+    "signature": "",
+    "fontFamily": "Dancing Script",
+    "inkColor": "#2B2623",
+    "paperColor": "#FDFBF7"
+   },
+   "envelope": {
+    "monogram": "u ♡",
+    "line": "Mở nhẹ thôi nha, có điều nhỏ muốn nói.",
+    "fontFamily": "Dancing Script"
+   }
+  },
+  "web_config": {
+   "recipientName": "",
+   "senderName": "",
+   "envelopeColor": "#DFC7A9",
+   "waxSealColor": "#8E2424",
+   "audio": {
+    "enabled": false,
+    "trackId": "romantic-1",
+    "startTime": 0,
+    "volume": 0.4
+   },
+   "blocks": {
+    "acceptButton": {
+     "enabled": true,
+     "question": "Mình chính thức hẹn hò nha?",
+     "yesText": "Đồng ý luôn",
+     "noText": "Cho suy nghĩ thêm xíu",
+     "dodgeNo": true
+    },
+    "reply": {
+     "enabled": true,
+     "prompt": "Cậu đọc xong rồi nhắn lại mình vài dòng nhé 💌",
+     "placeholder": "Viết vài dòng trả lời hoặc cảm nhận của cậu...",
+     "quickReactions": [
+      "Đã nhận thư ❤️",
+      "Cảm động quá 🥺",
+      "Đồng ý liền 🎉",
+      "Hẹn gặp nhé ☕"
+     ]
+    }
+   },
+   "style": {
+    "theme": "warm_letter",
+    "intensity": "medium"
+   },
+   "sections": [
+    {
+     "id": "confession-sec-0",
+     "type": "hero",
+     "enabled": true,
+     "lead": "Có vài điều nhỏ mình muốn gửi riêng cho cậu."
+    },
+    {
+     "id": "confession-sec-1",
+     "type": "first_day",
+     "enabled": false,
+     "text": ""
+    },
+    {
+     "id": "confession-sec-2",
+     "type": "memories",
+     "enabled": false,
+     "title": "Những khoảnh khắc đáng nhớ",
+     "items": [
+      {
+       "id": "confession-mem-0",
+       "caption": ""
+      }
+     ]
+    },
+    {
+     "id": "confession-sec-3",
+     "type": "reasons",
+     "enabled": false,
+     "title": "Điều mình thích ở cậu",
+     "items": [
+      ""
+     ]
+    },
+    {
+     "id": "confession-sec-4",
+     "type": "counter",
+     "enabled": false,
+     "date": "",
+     "label": "",
+     "mode": "since"
+    },
+    {
+     "id": "confession-sec-5",
+     "type": "message",
+     "enabled": true,
+     "title": "Lời muốn gửi cậu",
+     "body": ""
+    },
+    {
+     "id": "confession-sec-6",
+     "type": "interact",
+     "enabled": true
+    },
+    {
+     "id": "confession-sec-7",
+     "type": "ending",
+     "enabled": true,
+     "text": "",
+     "signature": ""
+    }
+   ]
+  }
+ },
+ "wedding": {
+  "template_type": "wedding",
+  "title": "Thiệp mời thành hôn",
+  "canvas_data": {
+   "version": 2,
+   "width": 1760,
+   "height": 1240,
+   "faces": {
+    "front": {
+     "background": {
+      "type": "color",
+      "value": "#FBF6EE",
+      "overlayOpacity": 0
+     },
+     "elements": [
+      {
+       "rotation": 0,
+       "type": "svg_icon",
+       "iconId": "rings",
+       "x": 805,
+       "y": 130,
+       "width": 150,
+       "height": 150,
+       "fill": "#6E1F2A",
+       "id": "wedding-front-0",
+       "zIndex": 0
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 320,
+       "text": "TRÂN TRỌNG KÍNH MỜI",
+       "fontSize": 56,
+       "fontFamily": "Cormorant Garamond",
+       "fill": "#6E1F2A",
+       "align": "center",
+       "x": 180,
+       "width": 1400,
+       "id": "wedding-front-1",
+       "zIndex": 1
+      },
+      {
+       "rotation": 0,
+       "type": "svg_icon",
+       "iconId": "branch",
+       "x": 110,
+       "y": 520,
+       "width": 180,
+       "height": 180,
+       "fill": "#A8894F",
+       "id": "wedding-front-2",
+       "zIndex": 2
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 440,
+       "text": "Tên cô dâu\n&\nTên chú rể",
+       "fontSize": 136,
+       "fontFamily": "Playfair Display",
+       "fill": "#6E1F2A",
+       "align": "center",
+       "x": 330,
+       "width": 1100,
+       "id": "wedding-front-3",
+       "zIndex": 3
+      },
+      {
+       "rotation": 0,
+       "type": "svg_icon",
+       "iconId": "leaf",
+       "x": 1470,
+       "y": 530,
+       "width": 170,
+       "height": 170,
+       "fill": "#A8894F",
+       "id": "wedding-front-4",
+       "zIndex": 4
+      },
+      {
+       "rotation": 0,
+       "type": "svg_icon",
+       "iconId": "wreath",
+       "x": 830,
+       "y": 1020,
+       "width": 100,
+       "height": 100,
+       "fill": "#A8894F",
+       "id": "wedding-front-5",
+       "zIndex": 5
+      }
+     ]
+    },
+    "inside": {
+     "background": {
+      "type": "color",
+      "value": "#FBF6EE",
+      "overlayOpacity": 0
+     },
+     "elements": [
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 124,
+       "text": "Tiệc thành hôn",
+       "fontSize": 76,
+       "fontFamily": "Playfair Display",
+       "fill": "#6E1F2A",
+       "align": "left",
+       "x": 120,
+       "width": 1160,
+       "id": "wedding-inside-0",
+       "zIndex": 0
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 244,
+       "text": "17:30 · Chủ nhật, 10.01.2027\nTrung tâm Tiệc cưới (Tên địa điểm)",
+       "fontSize": 50,
+       "fontFamily": "Cormorant Garamond",
+       "fill": "#2B2623",
+       "align": "left",
+       "x": 120,
+       "width": 1160,
+       "id": "wedding-inside-1",
+       "zIndex": 1
+      },
+      {
+       "rotation": 0,
+       "type": "qr_code",
+       "x": 1360,
+       "y": 120,
+       "width": 280,
+       "height": 280,
+       "fill": "#6E1F2A",
+       "iconId": "rings",
+       "id": "wedding-inside-2",
+       "zIndex": 2
+      },
+      {
+       "rotation": 0,
+       "type": "lined_area",
+       "lineStyle": "ruled",
+       "x": 120,
+       "y": 452,
+       "width": 1520,
+       "height": 480,
+       "fill": "#8B7D72",
+       "id": "wedding-inside-3",
+       "zIndex": 3
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 970,
+       "text": "Ký tên,",
+       "fontSize": 52,
+       "fontFamily": "Dancing Script",
+       "fill": "#7A7067",
+       "align": "right",
+       "x": 1020,
+       "width": 620,
+       "id": "wedding-inside-4",
+       "zIndex": 4
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 1042,
+       "text": "— Tên của bạn",
+       "fontSize": 66,
+       "fontFamily": "Dancing Script",
+       "fill": "#6E1F2A",
+       "align": "right",
+       "x": 1020,
+       "width": 620,
+       "id": "wedding-inside-5",
+       "zIndex": 5
+      }
+     ]
+    }
+   },
+   "writingPage": {
+    "paper": "ruled",
+    "color": "#FDFBF7"
+   },
+   "letter": {
+    "paper": "ruled",
+    "greeting": "Gửi",
+    "signature": "",
+    "fontFamily": "Dancing Script",
+    "inkColor": "#2B2623",
+    "paperColor": "#FDFBF7"
+   },
+   "envelope": {
+    "monogram": "A & B",
+    "line": "Trân trọng kính mời đến chung vui cùng chúng mình.",
+    "fontFamily": "Dancing Script"
+   }
+  },
+  "web_config": {
+   "recipientName": "",
+   "senderName": "",
+   "envelopeColor": "#F4E9DA",
+   "waxSealColor": "#6E1F2A",
+   "audio": {
+    "enabled": false,
+    "trackId": "wedding-1",
+    "startTime": 0,
+    "volume": 0.4
+   },
+   "blocks": {
+    "rsvp": {
+     "enabled": true,
+     "eventDate": "2027-01-10T17:30",
+     "locationName": "Trung tâm Tiệc cưới (Tên địa điểm)",
+     "mapsUrl": ""
+    },
+    "reply": {
+     "enabled": true,
+     "prompt": "Gửi lời chúc phúc đến cô dâu & chú rể 💐",
+     "placeholder": "Nhắn vài lời chúc thật đẹp nhé...",
+     "quickReactions": [
+      "Chúc trăm năm hạnh phúc 💍",
+      "Nhất định sẽ tới 🥂",
+      "Đã nhận thiệp 💌"
+     ]
+    }
+   },
+   "style": {
+    "theme": "warm_letter",
+    "intensity": "medium"
+   },
+   "sections": [
+    {
+     "id": "wedding-sec-0",
+     "type": "hero",
+     "enabled": true,
+     "lead": "Rất mong có bạn chung vui trong ngày trọng đại của tụi mình."
+    },
+    {
+     "id": "wedding-sec-1",
+     "type": "counter",
+     "enabled": false,
+     "date": "",
+     "label": "",
+     "mode": "until"
+    },
+    {
+     "id": "wedding-sec-2",
+     "type": "memories",
+     "enabled": false,
+     "title": "Chuyện tình của tụi mình",
+     "items": [
+      {
+       "id": "wedding-mem-0",
+       "caption": ""
+      }
+     ]
+    },
+    {
+     "id": "wedding-sec-3",
+     "type": "interact",
+     "enabled": true
+    },
+    {
+     "id": "wedding-sec-4",
+     "type": "ending",
+     "enabled": true,
+     "text": "",
+     "signature": ""
+    }
+   ]
+  }
+ },
+ "dinner": {
+  "template_type": "dinner",
+  "title": "Vé mời đi ăn",
+  "canvas_data": {
+   "version": 2,
+   "width": 1760,
+   "height": 1240,
+   "faces": {
+    "front": {
+     "background": {
+      "type": "preset",
+      "value": "kraft",
+      "overlayOpacity": 0
+     },
+     "elements": [
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 140,
+       "text": "★ VÉ HẸN VIP · ĐÃ THANH TOÁN TẤM LÒNG ★",
+       "fontSize": 48,
+       "fontFamily": "Be Vietnam Pro",
+       "fill": "#8E2424",
+       "align": "center",
+       "x": 120,
+       "width": 1520,
+       "id": "dinner-front-0",
+       "zIndex": 0
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 320,
+       "text": "VÉ MỜI\nĐI ĂN",
+       "fontSize": 160,
+       "fontFamily": "Mali",
+       "fill": "#2B2623",
+       "align": "center",
+       "x": 120,
+       "width": 960,
+       "id": "dinner-front-1",
+       "zIndex": 1
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 810,
+       "text": "Có giá trị cho 01 buổi no nê\nvà nói xấu cả thế giới",
+       "fontSize": 52,
+       "fontFamily": "Be Vietnam Pro",
+       "fill": "#4E433C",
+       "align": "center",
+       "x": 120,
+       "width": 960,
+       "id": "dinner-front-2",
+       "zIndex": 2
+      },
+      {
+       "rotation": 0,
+       "type": "svg_icon",
+       "iconId": "toast",
+       "x": 530,
+       "y": 996,
+       "width": 120,
+       "height": 120,
+       "fill": "#8E2424",
+       "id": "dinner-front-3",
+       "zIndex": 3
+      },
+      {
+       "rotation": 6,
+       "type": "sticker_img",
+       "src": "/stickers/memes/di-an-hong.webp",
+       "x": 1180,
+       "y": 400,
+       "width": 380,
+       "height": 380,
+       "id": "dinner-front-4",
+       "zIndex": 4
+      },
+      {
+       "rotation": 0,
+       "type": "svg_icon",
+       "iconId": "star",
+       "x": 1220,
+       "y": 840,
+       "width": 80,
+       "height": 80,
+       "fill": "#C9A227",
+       "id": "dinner-front-5",
+       "zIndex": 5
+      },
+      {
+       "rotation": 0,
+       "type": "svg_icon",
+       "iconId": "star",
+       "x": 1440,
+       "y": 840,
+       "width": 80,
+       "height": 80,
+       "fill": "#C9A227",
+       "id": "dinner-front-6",
+       "zIndex": 6
+      }
+     ]
+    },
+    "inside": {
+     "background": {
+      "type": "preset",
+      "value": "cream",
+      "overlayOpacity": 0
+     },
+     "elements": [
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 124,
+       "text": "Chốt lịch nha!",
+       "fontSize": 76,
+       "fontFamily": "Mali",
+       "fill": "#8E2424",
+       "align": "left",
+       "x": 120,
+       "width": 1160,
+       "id": "dinner-inside-0",
+       "zIndex": 0
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 244,
+       "text": "Thời gian: 19:00 · Thứ Bảy\nĐịa điểm: [Tên quán quen]",
+       "fontSize": 50,
+       "fontFamily": "Mali",
+       "fill": "#2B2623",
+       "align": "left",
+       "x": 120,
+       "width": 1160,
+       "id": "dinner-inside-1",
+       "zIndex": 1
+      },
+      {
+       "rotation": 0,
+       "type": "qr_code",
+       "x": 1360,
+       "y": 120,
+       "width": 280,
+       "height": 280,
+       "fill": "#2B2623",
+       "iconId": "toast",
+       "id": "dinner-inside-2",
+       "zIndex": 2
+      },
+      {
+       "rotation": 0,
+       "type": "lined_area",
+       "lineStyle": "ruled",
+       "x": 120,
+       "y": 452,
+       "width": 1520,
+       "height": 480,
+       "fill": "#7A7067",
+       "id": "dinner-inside-3",
+       "zIndex": 3
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 970,
+       "text": "Ký tên,",
+       "fontSize": 52,
+       "fontFamily": "Dancing Script",
+       "fill": "#7A7067",
+       "align": "right",
+       "x": 1020,
+       "width": 620,
+       "id": "dinner-inside-4",
+       "zIndex": 4
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 1042,
+       "text": "— Tên của bạn",
+       "fontSize": 66,
+       "fontFamily": "Dancing Script",
+       "fill": "#8E2424",
+       "align": "right",
+       "x": 1020,
+       "width": 620,
+       "id": "dinner-inside-5",
+       "zIndex": 5
+      }
+     ]
+    }
+   },
+   "writingPage": {
+    "paper": "ruled",
+    "color": "#FDFBF7"
+   },
+   "letter": {
+    "paper": "ruled",
+    "greeting": "Gửi",
+    "signature": "",
+    "fontFamily": "Dancing Script",
+    "inkColor": "#2B2623",
+    "paperColor": "#FDFBF7"
+   },
+   "envelope": {
+    "monogram": "VIP ✦",
+    "line": "Vé chính chủ — không đổi trả, không bùng kèo!",
+    "fontFamily": "Dancing Script"
+   }
+  },
+  "web_config": {
+   "recipientName": "",
+   "senderName": "",
+   "envelopeColor": "#C9A97E",
+   "waxSealColor": "#8E2424",
+   "audio": {
+    "enabled": false,
+    "trackId": "fun-1",
+    "startTime": 0,
+    "volume": 0.4
+   },
+   "blocks": {
+    "poll": {
+     "enabled": true,
+     "question": "Tối nay tụi mình ăn gì cho đã?",
+     "options": [
+      "Lẩu cay",
+      "Thịt nướng",
+      "Bún đậu mắm tôm"
+     ]
+    },
+    "acceptButton": {
+     "enabled": true,
+     "question": "Chốt lịch hẹn này luôn nha?",
+     "yesText": "Chốt đơn liền",
+     "noText": "Hôm khác đi mà",
+     "dodgeNo": true
+    },
+    "reply": {
+     "enabled": true,
+     "prompt": "Chốt giờ hẹn hoặc nhắn thêm món muốn ăn 🍜",
+     "placeholder": "VD: 19h qua đón mình nha, thèm lẩu quá...",
+     "quickReactions": [
+      "Đã nhận vé VIP 🎫",
+      "Chốt kèo đi ăn 🔥",
+      "Bao no luôn 😋"
+     ]
+    }
+   },
+   "style": {
+    "theme": "doodle",
+    "intensity": "medium"
+   },
+   "sections": [
+    {
+     "id": "dinner-sec-0",
+     "type": "hero",
+     "enabled": true,
+     "lead": "Cho phép mình mời cậu một bữa thật ngon nhé."
+    },
+    {
+     "id": "dinner-sec-1",
+     "type": "counter",
+     "enabled": false,
+     "date": "",
+     "label": "",
+     "mode": "until"
+    },
+    {
+     "id": "dinner-sec-2",
+     "type": "interact",
+     "enabled": true
+    },
+    {
+     "id": "dinner-sec-3",
+     "type": "ending",
+     "enabled": true,
+     "text": "",
+     "signature": ""
+    }
+   ]
+  }
+ },
+ "holiday": {
+  "template_type": "holiday",
+  "title": "Chúc ngày thật vui",
+  "canvas_data": {
+   "version": 2,
+   "width": 1760,
+   "height": 1240,
+   "faces": {
+    "front": {
+     "background": {
+      "type": "preset",
+      "value": "plaid",
+      "overlayOpacity": 0
+     },
+     "elements": [
+      {
+       "rotation": 0,
+       "type": "svg_icon",
+       "iconId": "sparkle",
+       "x": 140,
+       "y": 150,
+       "width": 90,
+       "height": 90,
+       "fill": "#C9A227",
+       "id": "holiday-front-0",
+       "zIndex": 0
+      },
+      {
+       "rotation": 0,
+       "type": "svg_icon",
+       "iconId": "sparkle",
+       "x": 1530,
+       "y": 150,
+       "width": 90,
+       "height": 90,
+       "fill": "#C9A227",
+       "id": "holiday-front-1",
+       "zIndex": 1
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 300,
+       "text": "Chúc cậu\nmột ngày\nthật rực rỡ!",
+       "fontSize": 136,
+       "fontFamily": "Dancing Script",
+       "fill": "#8E2424",
+       "align": "center",
+       "x": 120,
+       "width": 940,
+       "id": "holiday-front-2",
+       "zIndex": 2
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 910,
+       "text": "GỬI KÈM NHIỀU NIỀM VUI NHỎ",
+       "fontSize": 48,
+       "fontFamily": "Be Vietnam Pro",
+       "fill": "#2F4A3A",
+       "align": "center",
+       "x": 120,
+       "width": 940,
+       "id": "holiday-front-3",
+       "zIndex": 3
+      },
+      {
+       "rotation": -4,
+       "type": "sticker_img",
+       "src": "/stickers/memes/chuc-mung.webp",
+       "x": 1160,
+       "y": 410,
+       "width": 380,
+       "height": 380,
+       "id": "holiday-front-4",
+       "zIndex": 4
+      },
+      {
+       "rotation": 0,
+       "type": "svg_icon",
+       "iconId": "star",
+       "x": 1310,
+       "y": 860,
+       "width": 90,
+       "height": 90,
+       "fill": "#C9A227",
+       "id": "holiday-front-5",
+       "zIndex": 5
+      }
+     ]
+    },
+    "inside": {
+     "background": {
+      "type": "preset",
+      "value": "cream",
+      "overlayOpacity": 0
+     },
+     "elements": [
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 124,
+       "text": "Chúc cậu thật vui,",
+       "fontSize": 76,
+       "fontFamily": "Charm",
+       "fill": "#2F4A3A",
+       "align": "left",
+       "x": 120,
+       "width": 1160,
+       "id": "holiday-inside-0",
+       "zIndex": 0
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 244,
+       "text": "Chúc cậu một ngày rực rỡ\nvà thật nhiều niềm vui nhỏ.",
+       "fontSize": 52,
+       "fontFamily": "Cormorant Garamond",
+       "fill": "#5C524B",
+       "align": "left",
+       "x": 120,
+       "width": 1160,
+       "id": "holiday-inside-1",
+       "zIndex": 1
+      },
+      {
+       "rotation": 0,
+       "type": "qr_code",
+       "x": 1360,
+       "y": 120,
+       "width": 280,
+       "height": 280,
+       "fill": "#2F4A3A",
+       "iconId": "star",
+       "id": "holiday-inside-2",
+       "zIndex": 2
+      },
+      {
+       "rotation": 0,
+       "type": "lined_area",
+       "lineStyle": "ruled",
+       "x": 120,
+       "y": 452,
+       "width": 1520,
+       "height": 480,
+       "fill": "#7A7067",
+       "id": "holiday-inside-3",
+       "zIndex": 3
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 970,
+       "text": "Ký tên,",
+       "fontSize": 52,
+       "fontFamily": "Dancing Script",
+       "fill": "#7A7067",
+       "align": "right",
+       "x": 1020,
+       "width": 620,
+       "id": "holiday-inside-4",
+       "zIndex": 4
+      },
+      {
+       "rotation": 0,
+       "type": "text",
+       "y": 1042,
+       "text": "— Tên của bạn",
+       "fontSize": 66,
+       "fontFamily": "Dancing Script",
+       "fill": "#2F4A3A",
+       "align": "right",
+       "x": 1020,
+       "width": 620,
+       "id": "holiday-inside-5",
+       "zIndex": 5
+      }
+     ]
+    }
+   },
+   "writingPage": {
+    "paper": "ruled",
+    "color": "#FDFBF7"
+   },
+   "letter": {
+    "paper": "ruled",
+    "greeting": "Gửi",
+    "signature": "",
+    "fontFamily": "Dancing Script",
+    "inkColor": "#2B2623",
+    "paperColor": "#FDFBF7"
+   },
+   "envelope": {
+    "monogram": "HPBD ★",
+    "line": "Kẹp kèm thật nhiều niềm vui nhỏ gửi cậu.",
+    "fontFamily": "Dancing Script"
+   }
+  },
+  "web_config": {
+   "recipientName": "",
+   "senderName": "",
+   "envelopeColor": "#E8DEC8",
+   "waxSealColor": "#2F4A3A",
+   "audio": {
+    "enabled": false,
+    "trackId": "festive-1",
+    "startTime": 0,
+    "volume": 0.4
+   },
+   "blocks": {
+    "acceptButton": {
+     "enabled": true,
+     "question": "Nhận hết lời chúc và niềm vui này nha?",
+     "yesText": "Nhận luôn nè!",
+     "noText": "Xin thêm chút may mắn",
+     "dodgeNo": false
+    },
+    "reply": {
+     "enabled": true,
+     "prompt": "Nhắn lại vài dòng cảm ơn hoặc ước điều gì đó ✨",
+     "placeholder": "Gửi lại vài dòng cho người tặng thiệp...",
+     "quickReactions": [
+      "Đã nhận quà & lời chúc 🎁",
+      "Cảm ơn cậu nhiều ❤️",
+      "Vui quá đi 🥳"
+     ]
+    }
+   },
+   "style": {
+    "theme": "pastel",
+    "intensity": "medium"
+   },
+   "sections": [
+    {
+     "id": "holiday-sec-0",
+     "type": "hero",
+     "enabled": true,
+     "lead": "Gửi cậu một tấm thiệp nhỏ kèm thật nhiều niềm vui."
+    },
+    {
+     "id": "holiday-sec-1",
+     "type": "message",
+     "enabled": true,
+     "title": "Lời chúc gửi cậu",
+     "body": ""
+    },
+    {
+     "id": "holiday-sec-2",
+     "type": "memories",
+     "enabled": false,
+     "title": "Album kỷ niệm nhỏ",
+     "items": [
+      {
+       "id": "holiday-mem-0",
+       "caption": ""
+      }
+     ]
+    },
+    {
+     "id": "holiday-sec-3",
+     "type": "ending",
+     "enabled": true,
+     "text": "",
+     "signature": ""
+    }
+   ]
+  }
+ }
+}

@@ -12,6 +12,8 @@ import type {
   LetterPayload,
   TemplateType,
   WebConfig,
+  WebSection,
+  WebStyleConfig,
 } from "@/types/letter";
 
 // 4 mẫu thiệp mini hai mặt. Nội dung và tọa độ do Gemini soạn (docs/gemini-output/T-28-mini-templates.md).
@@ -110,8 +112,17 @@ interface FaceDraft {
   elements: Draft[];
 }
 
-interface Template {
+/**
+ * Một mẫu trong thư viện (FR-21). `type` là dịp, một trong 4 giá trị của DB; một dịp có nhiều mẫu.
+ * Mẫu không được chứa ảnh tải lên: chỉ chữ, icon, sticker có sẵn, nền giấy và màu.
+ */
+export interface Template {
+  /** Định danh trong thư viện, dùng cho `?template=` và `/xem-thu/[mau]`. Mẫu mặc định: id = dịp. */
+  id: string;
   type: TemplateType;
+  /** Mẫu mặc định của dịp: đúng một mẫu cho mỗi dịp. */
+  isDefault?: boolean;
+  tags: string[];
   name: string;
   description: string;
   title: string;
@@ -121,11 +132,19 @@ interface Template {
   envelopeColor: string;
   waxSealColor: string;
   web: Partial<WebConfig>;
+  /** Phong cách trang web riêng; mặc định theo dịp. */
+  style?: WebStyleConfig;
+  /** Danh sách phần web riêng; mặc định theo dịp. */
+  sections?: WebSection[];
 }
 
-export const TEMPLATES: Template[] = [
+/** Toàn bộ thư viện mẫu. Thêm mẫu mới cho một dịp bằng cách thêm mục vào đây (T-70). */
+export const TEMPLATE_LIBRARY: Template[] = [
   {
+    id: "confession",
     type: "confession",
+    isDefault: true,
+    tags: ["tỏ tình", "kỷ niệm", "cổ điển"],
     name: "Tỏ tình / Kỷ niệm",
     description: "Bìa tim nhỏ gọn, trang lời mời có mã QR mở nhạc và lời tỏ tình.",
     title: "Gửi cậu một điều nhỏ",
@@ -193,7 +212,10 @@ export const TEMPLATES: Template[] = [
     },
   },
   {
+    id: "wedding",
     type: "wedding",
+    isDefault: true,
+    tags: ["cưới", "đính hôn", "trang trọng"],
     name: "Mời cưới / Đính hôn",
     description: "Thiệp cưới mini tông kem – đỏ rượu vang, bìa tên đôi uyên ương, lời mời kèm mã QR.",
     title: "Thiệp mời thành hôn",
@@ -260,7 +282,10 @@ export const TEMPLATES: Template[] = [
     },
   },
   {
+    id: "dinner",
     type: "dinner",
+    isDefault: true,
+    tags: ["hẹn hò", "mời ăn", "vui nhộn", "meme"],
     name: "Mời ăn / Hẹn hò",
     description: "Vé mời đi ăn mini kèm 1 sticker meme, trang lời mời hẹn lịch và mã QR bình chọn món.",
     title: "Vé mời đi ăn",
@@ -341,7 +366,10 @@ export const TEMPLATES: Template[] = [
     },
   },
   {
+    id: "holiday",
     type: "holiday",
+    isDefault: true,
+    tags: ["sinh nhật", "giáng sinh", "dễ thương"],
     name: "Sinh nhật / Giáng sinh",
     description: "Thiệp chúc mini kẹp hộp quà: bìa sticker vui mắt, quét mã QR để mở quà.",
     title: "Chúc ngày thật vui",
@@ -410,20 +438,36 @@ export const TEMPLATES: Template[] = [
   },
 ];
 
-export const findTemplate = (type: string | null | undefined) =>
-  TEMPLATES.find((template) => template.type === type);
+/** 4 mẫu mặc định, mỗi dịp một mẫu, theo thứ tự dịp. */
+export const TEMPLATES: Template[] = TEMPLATE_LIBRARY.filter((template) => template.isDefault);
 
-const toElements = (face: FaceId, type: TemplateType, drafts: Draft[]): CanvasElement[] =>
+/** Mẫu của một dịp, mẫu mặc định đứng đầu. */
+export const templatesFor = (type: TemplateType): Template[] =>
+  TEMPLATE_LIBRARY.filter((t) => t.type === type).sort(
+    (a, b) => Number(Boolean(b.isDefault)) - Number(Boolean(a.isDefault)),
+  );
+
+/** Tìm theo id mẫu; không có thì coi là tên dịp và trả mẫu mặc định của dịp đó. */
+export const findTemplate = (idOrType: string | null | undefined): Template | undefined =>
+  TEMPLATE_LIBRARY.find((template) => template.id === idOrType) ??
+  TEMPLATES.find((template) => template.type === idOrType);
+
+const toElements = (face: FaceId, prefix: string, drafts: Draft[]): CanvasElement[] =>
   drafts.map((element, zIndex) => ({
     rotation: 0,
     ...element,
-    id: `${type}-${face}-${zIndex}`,
+    id: `${prefix}-${face}-${zIndex}`,
     zIndex,
   }));
 
-/** Trả về bản sao độc lập, sửa trong editor không làm đổi mẫu gốc. */
-export function createFromTemplate(type: TemplateType): LetterPayload {
-  const template = findTemplate(type)!;
+/**
+ * Trả về bản sao độc lập, sửa trong editor không làm đổi mẫu gốc.
+ * Nhận id mẫu hoặc tên dịp (mẫu mặc định); kết quả của 4 mẫu mặc định giữ nguyên (AC-21.2).
+ */
+export function createFromTemplate(idOrType: string): LetterPayload {
+  const template = findTemplate(idOrType);
+  if (!template) throw new Error(`Không có mẫu "${idOrType}"`);
+  const type = template.type;
   const base = blankLetter(type);
   return structuredClone({
     ...base,
@@ -433,11 +477,11 @@ export function createFromTemplate(type: TemplateType): LetterPayload {
       faces: {
         front: {
           background: template.front.background,
-          elements: toElements("front", type, template.front.elements),
+          elements: toElements("front", template.id, template.front.elements),
         },
         inside: {
           background: template.inside.background,
-          elements: toElements("inside", type, template.inside.elements),
+          elements: toElements("inside", template.id, template.inside.elements),
         },
       },
       envelope: { ...base.canvas_data.envelope, ...template.envelope },
@@ -447,8 +491,8 @@ export function createFromTemplate(type: TemplateType): LetterPayload {
       ...template.web,
       envelopeColor: template.envelopeColor,
       waxSealColor: template.waxSealColor,
-      style: defaultWebStyle(type),
-      sections: defaultWebSections(type),
+      style: template.style ?? defaultWebStyle(type),
+      sections: template.sections ?? defaultWebSections(type),
     },
   });
 }
