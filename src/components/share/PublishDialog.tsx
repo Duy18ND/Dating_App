@@ -10,7 +10,6 @@ import { AuthRequiredError, createLetter, updateLetter } from "@/lib/client/api"
 import { useEditorStore } from "@/lib/editor/store";
 import { loginPath } from "@/lib/safe-redirect";
 import { letterPayloadSchema } from "@/lib/validation";
-import { DonatePanel } from "./DonatePanel";
 import { SharePanel } from "./SharePanel";
 
 /** Nút Xuất bản kèm modal kết quả. Lần xuất bản sau cập nhật đúng thư cũ, giữ nguyên mã QR. */
@@ -64,7 +63,7 @@ export function PublishDialog() {
       </Button>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/40" />
-        <Dialog.Popup className="anim-pop fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-background p-5 shadow-xl">
+        <Dialog.Popup className="anim-pop fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-background p-5 shadow-xl">
           <div className="flex items-start justify-between gap-4">
             <Dialog.Title className="text-lg font-semibold">
               {busy ? "Đang lưu lá thư..." : error ? "Chưa lưu được" : "Lá thư đã sẵn sàng"}
@@ -110,31 +109,27 @@ export function PublishDialog() {
           )}
 
           {!busy && !error && published && (
-            // Mobile xếp một cột: link và PDF trước, donate bên dưới.
-            <div className="mt-4 grid gap-5 md:has-[>aside]:grid-cols-[3fr_2fr]">
-              <div className="space-y-4">
-                <SharePanel
-                  slug={published.slug}
-                  canvas={doc.canvas_data}
-                  envelopeColor={doc.web_config.envelopeColor}
-                  recipientName={doc.web_config.recipientName}
-                  defaultHideBackground={hideBackground}
-                />
-                <div className="space-y-2 rounded-lg border bg-accent p-3 text-sm">
-                  <p>
-                    Thiệp đã được lưu vào tài khoản của bạn. Xem lượt mở, phản hồi và sửa thiệp
-                    bất cứ lúc nào trong Thiệp của tôi. Mã QR trên thiệp giấy ngừng hoạt động sau
-                    60 ngày.
-                  </p>
-                  <Link
-                    href={`/thiep-cua-toi/${published.id}`}
-                    className={buttonVariants({ variant: "outline", size: "sm" })}
-                  >
-                    Mở trang chi tiết thiệp
-                  </Link>
-                </div>
+            <div className="mt-4 space-y-4">
+              <SharePanel
+                slug={published.slug}
+                canvas={doc.canvas_data}
+                envelopeColor={doc.web_config.envelopeColor}
+                recipientName={doc.web_config.recipientName}
+                defaultHideBackground={hideBackground}
+              />
+              <div className="space-y-2 rounded-lg border bg-accent p-3 text-sm">
+                <p>
+                  Thiệp đã được lưu vào tài khoản của bạn. Xem lượt mở, phản hồi và sửa thiệp
+                  bất cứ lúc nào trong Thiệp của tôi. Mã QR trên thiệp giấy ngừng hoạt động sau
+                  60 ngày.
+                </p>
+                <Link
+                  href={`/thiep-cua-toi/${published.id}`}
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                >
+                  Mở trang chi tiết thiệp
+                </Link>
               </div>
-              <DonatePanel />
             </div>
           )}
         </Dialog.Popup>

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CuteLoader } from "@/components/cute/CuteLoader";
 import { getMyLetter } from "@/lib/client/api";
+import type { DraftScope } from "@/lib/editor/local-draft";
 import { useEditorStore } from "@/lib/editor/store";
 import { createFromTemplate, findTemplate } from "@/lib/templates";
 import { EditorShell } from "./EditorShell";
@@ -61,5 +62,8 @@ export function EditorLoader() {
       </main>
     );
   }
-  return <EditorShell />;
+  const draftScope: DraftScope = letterId
+    ? { kind: "edit", id: letterId }
+    : { kind: "new", template };
+  return <EditorShell draftScope={draftScope} />;
 }

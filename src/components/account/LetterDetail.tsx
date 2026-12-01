@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CuteLoader } from "@/components/cute/CuteLoader";
-import { DonatePanel } from "@/components/share/DonatePanel";
 import { SharePanel } from "@/components/share/SharePanel";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { AuthRequiredError, deleteMyLetter, getMyLetter } from "@/lib/client/api";
@@ -270,8 +269,6 @@ export function LetterDetail({ id }: { id: string }) {
           recipientName={letter.web_config.recipientName}
         />
       </section>
-
-      <DonatePanel />
     </div>
   );
 }

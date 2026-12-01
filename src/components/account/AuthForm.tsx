@@ -61,6 +61,29 @@ function InAppNotice() {
   );
 }
 
+function GoogleMark() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-4 shrink-0">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3a7.17 7.17 0 0 1-10.67-3.77H1.39v3.09A12 12 0 0 0 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.39 14.33a7.2 7.2 0 0 1 0-4.66V6.58H1.39a12 12 0 0 0 0 10.84l4-3.09Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.76 0 3.34.61 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.39 6.58l4 3.09A7.16 7.16 0 0 1 12 4.75Z"
+      />
+    </svg>
+  );
+}
+
 function Rule({ met, children }: { met: boolean; children: string }) {
   return (
     <p className={cn("flex items-center gap-1.5", met && "text-[#2F6B3C]")}>
@@ -83,6 +106,7 @@ export function AuthForm() {
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
   const [accountError, setAccountError] = useState<string>();
   const [againError, setAgainError] = useState<string>();
   const [error, setError] = useState<string>();
@@ -197,12 +221,22 @@ export function AuthForm() {
   }
 
   async function google() {
+    if (busy || googleBusy) return;
     clearMessages();
-    const { error } = await authBrowser().auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: callbackUrl(next) },
-    });
-    if (error) setError("Chưa đăng nhập được bằng Google, hãy dùng mật khẩu.");
+    setGoogleBusy(true);
+    try {
+      const { error } = await authBrowser().auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: callbackUrl(next) },
+      });
+      if (error) {
+        setError("Chưa đăng nhập được bằng Google, hãy thử lại hoặc dùng mật khẩu.");
+        setGoogleBusy(false);
+      }
+    } catch {
+      setError("Chưa đăng nhập được bằng Google, hãy thử lại hoặc dùng mật khẩu.");
+      setGoogleBusy(false);
+    }
   }
 
   const heading = HEADINGS[mode];
@@ -235,7 +269,7 @@ export function AuthForm() {
               key={tab.mode}
               type="button"
               aria-pressed={mode === tab.mode}
-              disabled={busy}
+              disabled={busy || googleBusy}
               onClick={() => mode !== tab.mode && switchMode(tab.mode)}
               className="h-9 flex-1 rounded-md text-sm font-medium text-muted-foreground aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm"
             >
@@ -256,14 +290,19 @@ export function AuthForm() {
           {inApp ? (
             <InAppNotice />
           ) : (
-            <Button type="button" variant="outline" className="h-11 w-full gap-2" onClick={google}>
-              <span
-                aria-hidden
-                className="flex size-5 items-center justify-center rounded-full border text-xs font-bold"
-              >
-                G
-              </span>
-              Tiếp tục với Google
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 w-full gap-2.5 bg-card text-foreground hover:bg-accent"
+              disabled={busy || googleBusy}
+              onClick={google}
+            >
+              {googleBusy ? (
+                <LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
+              ) : (
+                <GoogleMark />
+              )}
+              {googleBusy ? "Đang chuyển tới Google..." : "Tiếp tục với Google"}
             </Button>
           )}
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -369,7 +408,7 @@ export function AuthForm() {
           </p>
         )}
 
-        <Button type="submit" className="h-11 w-full text-base" disabled={busy}>
+        <Button type="submit" className="h-11 w-full text-base" disabled={busy || googleBusy}>
           {busy && <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" />}
           {busy ? heading.busy : heading.submit}
         </Button>

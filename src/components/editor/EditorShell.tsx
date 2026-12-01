@@ -14,10 +14,19 @@ import {
   Undo2,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore, type ComponentType } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { BrandMark, BRAND_NAME } from "@/components/BrandMark";
 import { PublishDialog } from "@/components/share/PublishDialog";
 import { Button } from "@/components/ui/button";
+import {
+  clearLocalDraft,
+  draftStorageKey,
+  formatDraftTime,
+  loadLocalDraft,
+  saveLocalDraft,
+  type DraftScope,
+  type StoredDraft,
+} from "@/lib/editor/local-draft";
 import { currentElements, useEditorStore } from "@/lib/editor/store";
 import { cn } from "@/lib/utils";
 import type { ElementType, FaceId } from "@/types/letter";
@@ -157,6 +166,103 @@ function useLeaveWarning() {
   }, [dirty]);
 }
 
+const DRAFT_DEBOUNCE_MS = 800;
+
+/**
+ * Tự động lưu bản nháp vào localStorage khi người dùng chỉnh sửa (tránh mất thiệp khi F5
+ * hoặc chuyển qua trang đăng nhập Google), và xóa bản nháp khi đã Xuất bản / Lưu thay đổi.
+ */
+function useLocalDraft(scope: DraftScope) {
+  const doc = useEditorStore((s) => s.doc);
+  const savedDoc = useEditorStore((s) => s.savedDoc);
+  const published = useEditorStore((s) => s.published);
+  const dirty = doc !== savedDoc;
+
+  const scopeKey = draftStorageKey(scope);
+  const initialScopeRef = useRef<DraftScope>(scope);
+  const wasDirtyRef = useRef(false);
+  const [loadedDraft, setLoadedDraft] = useState<{ key: string; draft: StoredDraft | null }>();
+  const [draftSavedAt, setDraftSavedAt] = useState<number | null>(null);
+
+  const pendingDraft = !dirty && loadedDraft?.key === scopeKey ? loadedDraft.draft : null;
+
+  // Kiểm tra xem trình duyệt có bản nháp hợp lệ chưa lưu cho đúng mẫu / id đang mở không.
+  useEffect(() => {
+    let active = true;
+    initialScopeRef.current = scope;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      const state = useEditorStore.getState();
+      if (state.doc !== state.savedDoc) {
+        setLoadedDraft({ key: scopeKey, draft: null });
+        return;
+      }
+      const found = loadLocalDraft(scope);
+      const differs = found && JSON.stringify(found.doc) !== JSON.stringify(state.doc);
+      setLoadedDraft({ key: scopeKey, draft: differs ? found : null });
+    });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ kiểm tra lại khi đổi khóa scope
+  }, [scopeKey]);
+
+  // Tự lưu (debounce 800ms + flush ngay khi ẩn tab/đóng trang) và dọn nháp khi đã lưu lên server.
+  useEffect(() => {
+    const activeScope: DraftScope = published ? { kind: "edit", id: published.id } : scope;
+
+    if (!dirty) {
+      if (wasDirtyRef.current) {
+        clearLocalDraft(initialScopeRef.current);
+        clearLocalDraft(activeScope);
+        wasDirtyRef.current = false;
+        Promise.resolve().then(() => setDraftSavedAt(null));
+      }
+      return;
+    }
+
+    wasDirtyRef.current = true;
+
+    const flush = () => {
+      const state = useEditorStore.getState();
+      if (state.doc === state.savedDoc) return;
+      const target: DraftScope = state.published
+        ? { kind: "edit", id: state.published.id }
+        : scope;
+      const ts = saveLocalDraft(target, state.doc);
+      if (ts !== null) setDraftSavedAt(ts);
+    };
+
+    const timer = window.setTimeout(flush, DRAFT_DEBOUNCE_MS);
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- scope được theo dõi qua scopeKey
+  }, [doc, dirty, published, scopeKey]);
+
+  function restoreDraft() {
+    if (!pendingDraft) return;
+    const restored = pendingDraft;
+    useEditorStore.getState().commit(() => restored.doc);
+    setDraftSavedAt(restored.savedAt);
+    setLoadedDraft({ key: scopeKey, draft: null });
+  }
+
+  function dismissDraft() {
+    clearLocalDraft(scope);
+    setLoadedDraft({ key: scopeKey, draft: null });
+  }
+
+  return { dirty, pendingDraft, draftSavedAt, restoreDraft, dismissDraft };
+}
+
 function HistoryButtons() {
   const canUndo = useEditorStore((s) => s.past.length > 0);
   const canRedo = useEditorStore((s) => s.future.length > 0);
@@ -253,7 +359,9 @@ function PrintViewSwitch({
   );
 }
 
-export function EditorShell() {
+const DEFAULT_DRAFT_SCOPE: DraftScope = { kind: "new", template: "confession" };
+
+export function EditorShell({ draftScope = DEFAULT_DRAFT_SCOPE }: { draftScope?: DraftScope }) {
   const desktop = useDesktop();
   const [mode, setMode] = useState<Mode>("print");
   const [extraView, setExtraView] = useState<"envelope" | "kit" | null>(null);
@@ -268,6 +376,7 @@ export function EditorShell() {
   );
   useShortcuts();
   useLeaveWarning();
+  const { dirty, pendingDraft, draftSavedAt, restoreDraft, dismissDraft } = useLocalDraft(draftScope);
 
   // Chọn phần tử trên canvas thì chuyển sang tab thuộc tính tương ứng.
   const [lastSelectedType, setLastSelectedType] = useState(selectedType);
@@ -340,10 +449,46 @@ export function EditorShell() {
           onBlur={useEditorStore.getState().endCoalesce}
         />
         <div className="ml-auto flex items-center gap-1">
+          {dirty && draftSavedAt !== null && (
+            <span
+              role="status"
+              className="hidden items-center gap-1 pr-1.5 text-xs text-muted-foreground sm:inline-flex"
+              title={`Đã tự lưu nháp trên trình duyệt (${formatDraftTime(draftSavedAt)})`}
+            >
+              <Check aria-hidden className="size-3.5 text-primary/70" />
+              Đã lưu nháp
+            </span>
+          )}
           <HistoryButtons />
           <PublishDialog />
         </div>
       </header>
+
+      {pendingDraft && (
+        <div
+          role="status"
+          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-accent px-3 py-1.5 text-xs sm:text-sm"
+        >
+          <p className="text-foreground">
+            Có bản nháp lưu trên máy{" "}
+            <span className="text-muted-foreground">({formatDraftTime(pendingDraft.savedAt)})</span>.
+          </p>
+          <div className="flex items-center gap-1.5">
+            <Button type="button" size="sm" className="h-8 px-2.5 text-xs" onClick={restoreDraft}>
+              Khôi phục
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-8 px-2.5 text-xs"
+              onClick={dismissDraft}
+            >
+              Bỏ qua
+            </Button>
+          </div>
+        </div>
+      )}
 
       {designing ? (
         <div className="flex shrink-0 items-center justify-between gap-2 border-b bg-accent px-3 py-1.5">

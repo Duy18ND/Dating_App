@@ -5,7 +5,6 @@ import { CheckCircle2, Download, FileText, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { PrintKitInput } from "@/lib/client/export-pdf";
-import { DonatePanel } from "./DonatePanel";
 import { CARD_SIZE_LABEL, PrintSizes } from "./PrintSizes";
 
 const SETTINGS: [string, string][] = [
@@ -86,7 +85,6 @@ export function PrintDialog({
                     theo cạnh dài), rồi cắt gấp là xong tấm thiệp xinh!
                   </p>
                 </div>
-                <DonatePanel compact />
                 <div className="text-center">
                   <button
                     type="button"
