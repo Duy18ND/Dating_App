@@ -25,6 +25,41 @@ You are reviewing screenshots and screen recordings of a web app. Compare each f
 - File names: `<ID>-<device>.png`, for example `A1-pc.png` or `B3-iphone.mp4`. "Record" means a screen recording.
 - Before sharing, hide passwords, real email addresses, bank account numbers, the bank QR image and secret values in logs.
 
+## Test order
+
+Capture and send one batch at a time. IDs do not follow the running order: start with section H.
+
+| Batch | Sections | What it covers |
+|---|---|---|
+| 1 | H | Core journey, from sign-up to the recipient's reply. Run first: if it fails, stop and report |
+| 2 | A, B | Sign-in, colours, card editor on phones |
+| 3 | C, G | Web page editor and effects |
+| 4 | D, F | Templates and the tear-to-open effect |
+| 5 | E | Donation, reviews, data cleanup |
+
+## H. Core functions (end to end)
+
+Use a test account. Use test names and test photos only.
+
+| ID | Steps | Capture | File name | Expected result |
+|---|---|---|---|---|
+| H1 | On `/dang-nhap?che-do=dang-ky`, create a new account with a username and a password of at least 8 characters | The page after submitting | `H1-pc.png` | The account is created and you are signed in |
+| H2 | Sign out, then sign in with a **wrong** password | The error message | `H2-pc.png` | A message says the username or password is wrong, without revealing whether the account exists |
+| H3 | While signed out, open `/editor` | The page you land on | `H3-pc.png` | You are sent to the sign-in page; after signing in you return to the editor |
+| H4 | In the editor: edit a card text, add one photo to the card, add a sticker | The card after the changes | `H4-phone.png`, `H4-pc.png` | All three appear on the card; the photo upload finishes without an error |
+| H5 | Web page tab: add one photo to a section and write a short message; enable music under "Nhạc nền" | The preview and the music panel | `H5-pc.png` | The preview shows the photo and message; a track is selected |
+| H6 | Press **Xuất bản** (Publish) | The publish dialog | `H6-pc.png` | The letter is saved and a letter link and QR code are shown, with no error |
+| H7 | Press the PDF button ("Tải PDF bộ in") | The print guide dialog, then both PDF pages | `H7-guide.png`, `H7-page1.png`, `H7-page2.png` | A printing guide appears before the download. The PDF has 2 pages: page 1 has the envelope and the card front; page 2 has only the card back with the QR code. No instruction text is printed |
+| H8 | Print the PDF double-sided at 100%, flip on the long edge, and measure the card | Photos of both sides with a ruler | `H8-print-front.jpg`, `H8-print-back.jpg` | The card measures 105 x 74 mm and the back lines up with the front |
+| H9 | Scan the QR code on the printed card with a different phone that is not signed in | **Record with audio** from the scan to the open letter | `H9-phone.mp4` | The letter opens without sign-in; opening the envelope starts the music |
+| H10 | Open the letter link with `?to=Minh-Anh` added | The envelope screen | `H10-phone.png` | It reads "Gửi Minh Anh" |
+| H11 | As the recipient, answer the interactive block (accept, RSVP or poll) and send a reply message | The screen after sending | `H11-phone.png` | A confirmation appears with no error |
+| H12 | As the creator, open **Thiệp của tôi** (My letters) and the letter's detail page | The list and the detail page | `H12-list.png`, `H12-detail.png` | The letter shows its open count, expiry date and the reply from H11 |
+| H13 | Press **Xem thử (không tính lượt mở)** (Preview without counting), then **Tải lại số liệu** (Reload figures) | Open count before and after | `H13-before.png`, `H13-after.png` | The open count does not increase |
+| H14 | Press **Sửa thiệp** (Edit), change a web page text, save, then reload the public link | The updated public page | `H14-phone.png` | The change appears and the link is the same, so the printed QR code still works |
+| H15 | With 5 active letters on the account, try to publish a sixth | The message | `H15-pc.png` | A message says an account keeps at most 5 letters at a time |
+| H16 | Delete a test letter (confirm the dialog), then open its old link | The confirmation dialog and the old link | `H16-confirm.png`, `H16-gone.png` | The app asks for confirmation; afterwards the old link no longer shows the letter |
+
 ## A. Sign-in and interface colours
 
 | ID | Steps | Capture | File name | Expected result |
@@ -123,7 +158,7 @@ Choose effects at `/xem-thu/confession` → **Phong cách & Hiệu ứng**. For 
 
 ## Limits of this review
 
-Screenshots cannot prove timing, smoothness, sound or touch feel. For B1, B9, C10, F2, F3, F5, G2, G3, G4 and G6, judge only from recordings. Even with a recording, say "Not enough evidence" if you cannot tell. The tester must confirm on a real device that music is audible and that dragging feels smooth.
+Screenshots cannot prove timing, smoothness, sound or touch feel. For B1, B9, C10, F2, F3, F5, G2, G3, G4, G6 and H9, judge only from recordings. Even with a recording, say "Not enough evidence" if you cannot tell. The tester must confirm on a real device that music is audible and that dragging feels smooth.
 
 ## Report format
 
