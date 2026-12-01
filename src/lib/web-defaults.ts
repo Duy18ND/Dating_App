@@ -1,4 +1,4 @@
-import rawDefaults from "../../docs/gemini-output/T-35-scroll-web-defaults.json";
+import rawDefaults from "./web-defaults.json";
 import type { CounterMode, TemplateType, WebSection } from "@/types/letter";
 
 type RawSection =
