@@ -8,7 +8,7 @@ import { letterUrl, previewQrUrl } from "@/lib/render/qr";
 import { resolveWebStyle } from "@/lib/web-styles";
 import { FACE_IDS, type FaceId, type PublicLetter, type WebStyleConfig } from "@/types/letter";
 import { AcceptBlock, PollBlock, ReplyBlock, RsvpBlock } from "./blocks";
-import { CardZoomModal } from "./CardZoomModal";
+import { CardZoomModal } from "./lazy-parts";
 import { ScrollStory } from "./ScrollStory";
 
 const noSubscribe = () => () => {};
@@ -94,13 +94,16 @@ export function LetterContent({
         </Link>
       </footer>
 
-      <CardZoomModal
-        letter={letter}
-        qrUrl={qrUrl}
-        initialFace={zoomFace ?? "front"}
-        open={zoomFace !== null}
-        onClose={() => setZoomFace(null)}
-      />
+      {/* Chỉ dựng (và tải mã) khi người xem mở phóng to. */}
+      {zoomFace !== null && (
+        <CardZoomModal
+          letter={letter}
+          qrUrl={qrUrl}
+          initialFace={zoomFace}
+          open
+          onClose={() => setZoomFace(null)}
+        />
+      )}
     </main>
   );
 }

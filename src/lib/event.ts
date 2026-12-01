@@ -1,4 +1,4 @@
-import { isHttpUrl } from "@/lib/validation";
+import { isHttpUrl } from "@/lib/url";
 
 /**
  * eventDate là giá trị datetime-local ('2027-01-10T17:30'), tức giờ địa phương nơi tổ chức.

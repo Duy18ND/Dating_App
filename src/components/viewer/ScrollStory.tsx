@@ -12,7 +12,7 @@ import {
 } from "react";
 import { parseLocalDate } from "@/lib/local-date";
 import { cn } from "@/lib/utils";
-import { isSectionEmpty, SECTION_LABELS } from "@/lib/web-sections";
+import { isSectionEmpty, SECTION_LABELS } from "@/lib/web-section-info";
 import { cssFontVar, type ResolvedWebStyle } from "@/lib/web-styles";
 import type {
   CounterMode,
@@ -24,11 +24,17 @@ import type {
   WebTextReveal,
 } from "@/types/letter";
 import { AcceptBlock, PollBlock, ReplyBlock, RsvpBlock } from "./blocks";
-import { FilmFrame, FilmStrip } from "./FilmStrip";
-import { ParticleLayer } from "./ParticleLayer";
-import { RingCounter } from "./RingCounter";
-import { StoryBoard } from "./StoryBoard";
-import { HeaderGarland, PhotoboothStrip, ScratchCard, WebPhotoFrame } from "./StoryExtras";
+import {
+  FilmFrame,
+  FilmStrip,
+  HeaderGarland,
+  ParticleLayer,
+  PhotoboothStrip,
+  RingCounter,
+  ScratchCard,
+  StoryBoard,
+} from "./lazy-parts";
+import { WebPhotoFrame } from "./WebPhotoFrame";
 
 function subscribeReducedMotion(cb: () => void) {
   const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -574,8 +580,10 @@ export function ScrollStory({
       style={themeVars}
       className="story-text relative min-h-dvh w-full overflow-x-clip pb-[max(4rem,env(safe-area-inset-bottom))]"
     >
-      <ParticleLayer kind={particle} intensity={intensity} color={accent} dark={t.isDark} />
-      <HeaderGarland kind={garland} accent={accent} />
+      {particle !== "none" && (
+        <ParticleLayer kind={particle} intensity={intensity} color={accent} dark={t.isDark} />
+      )}
+      {garland !== "none" && <HeaderGarland kind={garland} accent={accent} />}
 
       <main className="relative z-20 mx-auto flex w-full max-w-3xl flex-col gap-14 px-4 pt-[max(2.5rem,env(safe-area-inset-top))] sm:gap-20 sm:px-8">
         {visibleSections.map((section) => {

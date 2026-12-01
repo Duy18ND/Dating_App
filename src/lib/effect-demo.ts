@@ -1,4 +1,4 @@
-import { isSectionEmpty, SECTION_LABELS } from "@/lib/web-sections";
+import { isSectionEmpty, SECTION_LABELS } from "@/lib/web-section-info";
 import type { WebSection, WebSectionType } from "@/types/letter";
 
 /** Nhóm hiệu ứng xem thử được trong tab Phong cách (AC-20.6). */

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { FONT_NAMES } from "@/lib/font-names";
 import { PRINT_CONFIG } from "@/lib/print-config";
+import { isHttpUrl } from "@/lib/url";
 import {
   BACKGROUND_PRESETS,
   BOARD_HEIGHTS,
@@ -57,13 +58,7 @@ export const LIMITS = {
   maxEndingText: 200,
 } as const;
 
-export function isHttpUrl(value: string): boolean {
-  try {
-    return ["http:", "https:"].includes(new URL(value).protocol);
-  } catch {
-    return false;
-  }
-}
+export { isHttpUrl };
 
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Màu phải có dạng #RRGGBB");
 const coordinate = z.number().min(-5000).max(7000);
