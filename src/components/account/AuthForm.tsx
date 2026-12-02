@@ -18,7 +18,8 @@ import { authBrowser, callbackUrl } from "@/lib/supabase/browser";
 import { cn } from "@/lib/utils";
 import { AuthField, PasswordField } from "./AuthFields";
 
-const GOOGLE_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
+// Hiện nút Google mặc định vì Supabase đã bật Google OAuth; chỉ ẩn khi chủ động đặt = "false".
+const GOOGLE_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED !== "false";
 
 const HEADINGS: Record<AuthMode, { title: string; submit: string; busy: string }> = {
   login: { title: "Chào bạn quay lại", submit: "Đăng nhập", busy: "Đang đăng nhập..." },
@@ -97,7 +98,9 @@ function Rule({ met, children }: { met: boolean; children: string }) {
 export function AuthForm() {
   const query = useSearchParams();
   const next = safeNext(query.get("next"));
-  const linkFailed = query.get("loi") === "lien-ket";
+  const authNoticeCode = query.get("loi");
+  const linkFailed = authNoticeCode === "lien-ket";
+  const googleCancelled = authNoticeCode === "huy-google";
   const inApp = useInAppBrowser();
   const [mode, setMode] = useState<AuthMode>(
     query.get("che-do") === "dang-ky" ? "signup" : "login",
@@ -113,7 +116,7 @@ export function AuthForm() {
   const [notice, setNotice] = useState<string>();
 
   useEffect(() => {
-    if (linkFailed) return;
+    if (linkFailed || googleCancelled) return;
     let active = true;
     try {
       authBrowser()
@@ -128,7 +131,7 @@ export function AuthForm() {
     return () => {
       active = false;
     };
-  }, [next, linkFailed]);
+  }, [next, linkFailed, googleCancelled]);
 
   function clearMessages() {
     setAccountError(undefined);
@@ -227,7 +230,10 @@ export function AuthForm() {
     try {
       const { error } = await authBrowser().auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: callbackUrl(next) },
+        options: {
+          redirectTo: callbackUrl(next),
+          queryParams: { prompt: "select_account" },
+        },
       });
       if (error) {
         setError("Chưa đăng nhập được bằng Google, hãy thử lại hoặc dùng mật khẩu.");
@@ -282,6 +288,11 @@ export function AuthForm() {
       {linkFailed && (
         <p role="alert" className="rounded-lg bg-accent p-3 text-sm">
           Link đã hết hạn hoặc đã được dùng. Hãy đăng nhập lại hoặc yêu cầu link mới.
+        </p>
+      )}
+      {googleCancelled && (
+        <p role="status" className="rounded-lg bg-accent p-3 text-sm">
+          Bạn đã hủy đăng nhập bằng Google. Hãy thử lại hoặc dùng mật khẩu bên dưới.
         </p>
       )}
 

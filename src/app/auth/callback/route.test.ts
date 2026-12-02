@@ -39,4 +39,9 @@ describe("/auth/callback", () => {
     );
     expect(await call("")).toBe("https://site.test/dang-nhap?loi=lien-ket");
   });
+
+  it("hủy đăng nhập Google (access_denied): trả về thông báo hủy rõ ràng", async () => {
+    expect(await call("?error=access_denied")).toBe("https://site.test/dang-nhap?loi=huy-google");
+    expect(exchange).not.toHaveBeenCalled();
+  });
 });

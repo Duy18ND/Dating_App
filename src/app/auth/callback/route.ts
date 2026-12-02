@@ -15,6 +15,9 @@ import { supabasePublicConfig } from "@/lib/supabase/config";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const next = safeNext(url.searchParams.get("next"));
+  if (url.searchParams.get("error") === "access_denied") {
+    return NextResponse.redirect(new URL("/dang-nhap?loi=huy-google", url.origin));
+  }
   const code = url.searchParams.get("code");
   const fail = () => NextResponse.redirect(new URL("/dang-nhap?loi=lien-ket", url.origin));
   if (!code) return fail();
