@@ -18,9 +18,6 @@ import { authBrowser, callbackUrl } from "@/lib/supabase/browser";
 import { cn } from "@/lib/utils";
 import { AuthField, PasswordField } from "./AuthFields";
 
-// Hiện nút Google mặc định vì Supabase đã bật Google OAuth; chỉ ẩn khi chủ động đặt = "false".
-const GOOGLE_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED !== "false";
-
 const HEADINGS: Record<AuthMode, { title: string; submit: string; busy: string }> = {
   login: { title: "Chào bạn quay lại", submit: "Đăng nhập", busy: "Đang đăng nhập..." },
   signup: { title: "Tạo tài khoản", submit: "Tạo tài khoản", busy: "Đang tạo tài khoản..." },
@@ -296,7 +293,7 @@ export function AuthForm() {
         </p>
       )}
 
-      {GOOGLE_ENABLED && mode !== "forgot" && (
+      {mode !== "forgot" && (
         <>
           {inApp ? (
             <InAppNotice />
