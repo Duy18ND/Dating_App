@@ -128,6 +128,7 @@ function useShortcuts() {
         state.removeElement(selected.id);
       } else if (key === "escape") {
         state.setTool("select");
+        state.select(null);
       } else if (key === "enter" && selected?.type === "text") {
         event.preventDefault();
         state.setEditingText(selected.id);
@@ -395,7 +396,10 @@ export function EditorShell({ draftScope = DEFAULT_DRAFT_SCOPE }: { draftScope?:
 
   /** Rời canvas thì bỏ chọn, để phím Delete hay mũi tên không sửa vật thể đang bị ẩn. */
   function leaveCanvas() {
-    useEditorStore.getState().setTool("select");
+    const state = useEditorStore.getState();
+    state.setTool("select");
+    state.select(null);
+    state.setEditingText(null);
     setSheetOpen(false);
   }
 

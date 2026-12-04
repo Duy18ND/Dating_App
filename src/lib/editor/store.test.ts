@@ -78,6 +78,32 @@ describe("editor store", () => {
     state().select(a);
     expect(state().past).toHaveLength(steps);
   });
+
+  it("gọi setTool('select') khi đang ở chế độ chọn không làm bỏ chọn phần tử (B11)", () => {
+    const id = add("Lời nhắn");
+    expect(state().tool).toBe("select");
+    expect(state().selectedId).toBe(id);
+
+    state().setTool("select");
+    expect(state().tool).toBe("select");
+    expect(state().selectedId).toBe(id);
+  });
+
+  it("đổi sang bút vẽ hoặc tẩy sẽ bỏ chọn và đóng ô sửa chữ", () => {
+    const id = add("Lời nhắn");
+    state().setEditingText(id);
+    state().setTool("pen");
+    expect(state().tool).toBe("pen");
+    expect(state().selectedId).toBeNull();
+    expect(state().editingTextId).toBeNull();
+
+    state().setTool("eraser");
+    expect(state().tool).toBe("eraser");
+
+    state().setTool("select");
+    expect(state().tool).toBe("select");
+    expect(state().selectedId).toBeNull();
+  });
 });
 
 describe("khóa kích thước mã QR", () => {

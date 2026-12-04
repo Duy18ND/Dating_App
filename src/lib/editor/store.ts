@@ -287,8 +287,12 @@ export const useEditorStore = create<EditorState>()((set, get) => ({
     }),
   setPublished: (published) => set({ published }),
   markSaved: (savedDoc) => set({ savedDoc }),
-  // Đổi công cụ thì bỏ chọn, để khung kéo giãn không cản nét vẽ.
-  setTool: (tool) => set({ tool, selectedId: null, editingTextId: null, coalesceKey: null }),
+  // Đổi công cụ thì bỏ chọn, để khung kéo giãn không cản nét vẽ; giữ nguyên nếu không đổi.
+  setTool: (tool) => {
+    if (get().tool !== tool) {
+      set({ tool, selectedId: null, editingTextId: null, coalesceKey: null });
+    }
+  },
   setPen: (patch) => set({ pen: { ...get().pen, ...patch } }),
   select: (selectedId) => set({ selectedId, coalesceKey: null }),
   setEditingText: (editingTextId) => set({ editingTextId, coalesceKey: null }),
