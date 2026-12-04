@@ -8,10 +8,13 @@
 
 ## Demo
 
-`[CẦN BỔ SUNG]` Chụp và lưu ảnh/GIF vào thư mục `docs/images/` (sau đó đổi thành `![...](docs/images/...)`):
-- `docs/images/home-templates.png` — Trang chủ và thư viện 12 mẫu thiệp theo dịp.
-- `docs/images/editor-card-web.png` — Trình soạn canvas 2 mặt thiệp và tab soạn trang web kèm khung xem trước.
-- `docs/images/recipient-letter.png` — Trang người nhận `/l/[slug]` khi mở phong bì và cuộn nội dung.
+| Trang chủ & thư viện 12 mẫu | Trình soạn thiệp 2 mặt (React-Konva) |
+|---|---|
+| ![Trang chủ và thư viện 12 mẫu](docs/images/home-templates.png) | ![Trình soạn thiệp 2 mặt](docs/images/editor-card.png) |
+
+| Trình soạn trang web 3 cột & xem trước iframe | Trang người nhận sau khi mở phong bì |
+|---|---|
+| ![Trình soạn trang web 3 cột](docs/images/editor-web.png) | ![Trang người nhận](docs/images/recipient-letter.png) |
 
 ## Tính năng chính
 
