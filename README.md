@@ -117,9 +117,9 @@ npm run dev
 
 - **Kiểm thử cục bộ:** `npm run lint`, `npm run typecheck`, `npm test` (37 file test / 286 test case Vitest, chạy qua `scripts/test.mjs`), `npm run build`.
 - **CI/CD (GitHub Actions):** `ci.yml` chạy đủ 4 bước kiểm tra khi push/PR; `supabase-migrations.yml` tự đẩy SQL khi đổi `supabase/migrations/**`; `cleanup.yml` gọi `/api/cron/cleanup` lúc `02:00` giờ Việt Nam hằng ngày.
-- **Deploy production:** Build và đẩy lên Cloudflare Workers qua `npm run cf:deploy` (cấu hình tại `wrangler.jsonc` và `open-next.config.ts`). `[CẦN BỔ SUNG]` Xác nhận quy trình deploy chính thức đang dùng (Cloudflare Git integration tự động hay chạy tay `npm run cf:deploy`).
+- **Deploy production:** Build và đẩy lên Cloudflare Workers qua `npm run cf:deploy` (cấu hình tại `wrangler.jsonc` và `open-next.config.ts`).
 
 ## Hạn chế hiện tại và hướng phát triển
 
 - **Hạn chế:** Chưa hoàn tất in thử giấy 180–200 gsm (Gate 2) và QA trực tiếp trên iPhone Safari / Android Chrome; còn lỗi `B11`, `H6`; 8 bản nhạc `.wav` trong `public/audio/` đang chờ xác nhận bản quyền và nén MP3 (`C-04`); giới hạn 5 thiệp hoạt động và tự xóa sau 60 ngày.
-- **Hướng phát triển:** Khắc phục `B11`/`H6`, hoàn tất các Gate kiểm thử thực tế, xác nhận cron dọn dữ liệu trên production (`T-76`), bổ sung sửa chữ trực tiếp trên khung xem trước web (`C-08`). `[CẦN BỔ SUNG]` Kế hoạch tính năng tiếp theo sau v2.0 (nếu có).
+- **Hướng phát triển:** Khắc phục `B11`/`H6`, hoàn tất các Gate kiểm thử thực tế, xác nhận cron dọn dữ liệu trên production (`T-76`), bổ sung sửa chữ trực tiếp trên khung xem trước web (`C-08`).
