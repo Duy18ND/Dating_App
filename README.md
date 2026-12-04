@@ -4,7 +4,7 @@
 
 [Live Demo](https://dating-app.duy18namdinh.workers.dev) | [SRS (v2.0)](docs/SRS.md) | [Task Backlog (Excel)](docs/Base_Task_Backlog_Phygital_Letter.xlsx)
 
-> **Summary (EN):** Thư Nhỏ (Phygital Letter Studio) is a personal web application for designing a printable two-sided A4 mini card and C7 envelope kit linked to an interactive QR-triggered web letter. It is built with Next.js App Router, React-Konva, jsPDF, Supabase, and Cloudflare Workers, following a documented SRS-to-backlog workflow with AI-assisted development. The project includes automated CI checks (ESLint, TypeScript, 286 Vitest tests including PGlite SQL migration tests) and daily scheduled cleanup for expired letters and orphaned storage files.
+> **Summary (EN):** Thư Nhỏ (Phygital Letter Studio) is a personal web application for designing a printable two-sided A4 mini card and C7 envelope kit linked to an interactive QR-triggered web letter. It is built with Next.js App Router, React-Konva, jsPDF, Supabase, and Cloudflare Workers, following a documented SRS-to-backlog workflow with AI-assisted development. The project includes automated CI checks (ESLint, TypeScript, 288 Vitest tests including PGlite SQL migration tests) and daily scheduled cleanup for expired letters and orphaned storage files.
 
 ## Demo
 
@@ -78,21 +78,21 @@ Dự án cá nhân phát triển có sự hỗ trợ của AI theo 6 bước có
 
 ## Quản lý task
 
-Tổng hợp từ sheet `Backlog` trong `docs/Base_Task_Backlog_Phygital_Letter.xlsx` (46 task: **29 Xong**, **5 Chờ QA máy thật**, **2 Đang làm**, **8 Chưa làm**, **2 Bỏ**):
+Tổng hợp từ sheet `Backlog` trong `docs/Base_Task_Backlog_Phygital_Letter.xlsx` (46 task: **30 Xong**, **5 Chờ QA máy thật**, **2 Đang làm**, **7 Chưa làm**, **2 Bỏ**):
 
 | Nhóm việc | Số task | Hoàn thành | Đang làm |
 |---|---:|---:|---:|
 | Stage 1–4: Nền tảng, In A4, Tài khoản & Ra mắt | 14 | 10 | 0 |
-| 5A — P0: Sửa trình soạn thiệp trên điện thoại (FR-18) | 7 | 3 | 1 |
+| 5A — P0: Sửa trình soạn thiệp trên điện thoại (FR-18) | 7 | 4 | 0 |
 | 5B — P1: Trình soạn trang web trực quan (FR-19) | 5 | 3 | 0 |
 | 5C — P2: Hiệu ứng đợt 2 (FR-20) | 7 | 4 | 0 |
 | 5D — P2: Thư viện 12 mẫu (FR-21) | 5 | 4 | 0 |
 | 5E — P1: Đồng bộ code và quyết định SRS §7 | 5 | 3 | 1 |
-| 5F — Cải thiện Auth & UX (01/12/2026) | 3 | 2 | 0 |
+| 5F — Cải thiện Auth & UX (01/12/2026) | 3 | 2 | 1 |
 
-**Task tiêu biểu:** `T-29` (PDF 1 tờ A4 hai mặt, Xong) · `T-38` (Auth & phân quyền `/api/me/*`, Xong) · `T-57` (Cầu nối bấm chọn xem trước web, Xong) · `T-67` (Tải lười hiệu ứng `/l/[slug]`, Xong) · `T-79` (Google OAuth UX & lưu nháp `localStorage`, Xong) · `T-55` (Bảng thuộc tính mobile không che phần tử đang chọn, Đang làm) · `T-76` (Lên lịch & kiểm thử cron dọn dữ liệu, Đang làm) · `T-81` (Sửa lỗi QA `B11` & `H6`, Chưa làm).
+**Task tiêu biểu:** `T-29` (PDF 1 tờ A4 hai mặt, Xong) · `T-38` (Auth & phân quyền `/api/me/*`, Xong) · `T-57` (Cầu nối bấm chọn xem trước web, Xong) · `T-67` (Tải lười hiệu ứng `/l/[slug]`, Xong) · `T-79` (Google OAuth UX & lưu nháp `localStorage`, Xong) · `T-55` (Bảng thuộc tính mobile không che phần tử đang chọn, Xong) · `T-76` (Lên lịch & kiểm thử cron dọn dữ liệu, Đang làm) · `T-81` (Sửa lỗi QA `B11` & `H6` — đã xong `B11`, còn `H6`, Đang làm).
 
-**Lỗi mở và việc còn lại:** Lỗi `B11` (trên mobile `360 px`, chọn chữ rồi bấm tab `Chữ` làm bỏ chọn chữ); lỗi `H6` (hộp thoại xuất bản chưa hiện ảnh QR xem trước); 6 Gate kiểm thử máy thật/in giấy 180–200 gsm (`T-49`, `T-23A`, `T-56`, `T-61`, `T-73`, `T-23B`), kiểm chứng chạy cron production (`T-76`) và bước ra mắt (`T-25`).
+**Lỗi mở và việc còn lại:** Lỗi `H6` (hộp thoại xuất bản chưa hiện ảnh QR xem trước); 6 Gate kiểm thử máy thật/in giấy 180–200 gsm (`T-49`, `T-23A`, `T-56`, `T-61`, `T-73`, `T-23B`), kiểm chứng chạy cron production (`T-76`) và bước ra mắt (`T-25`).
 
 ## Chạy local
 
@@ -115,11 +115,11 @@ npm run dev
 
 ## Kiểm thử và deploy
 
-- **Kiểm thử cục bộ:** `npm run lint`, `npm run typecheck`, `npm test` (37 file test / 286 test case Vitest, chạy qua `scripts/test.mjs`), `npm run build`.
+- **Kiểm thử cục bộ:** `npm run lint`, `npm run typecheck`, `npm test` (37 file test / 288 test case Vitest, chạy qua `scripts/test.mjs`), `npm run build`.
 - **CI/CD (GitHub Actions):** `ci.yml` chạy đủ 4 bước kiểm tra khi push/PR; `supabase-migrations.yml` tự đẩy SQL khi đổi `supabase/migrations/**`; `cleanup.yml` gọi `/api/cron/cleanup` lúc `02:00` giờ Việt Nam hằng ngày.
 - **Deploy production:** Build và đẩy lên Cloudflare Workers qua `npm run cf:deploy` (cấu hình tại `wrangler.jsonc` và `open-next.config.ts`).
 
 ## Hạn chế hiện tại và hướng phát triển
 
-- **Hạn chế:** Chưa hoàn tất in thử giấy 180–200 gsm (Gate 2) và QA trực tiếp trên iPhone Safari / Android Chrome; còn lỗi `B11`, `H6`; 8 bản nhạc `.wav` trong `public/audio/` đang chờ xác nhận bản quyền và nén MP3 (`C-04`); giới hạn 5 thiệp hoạt động và tự xóa sau 60 ngày.
-- **Hướng phát triển:** Khắc phục `B11`/`H6`, hoàn tất các Gate kiểm thử thực tế, xác nhận cron dọn dữ liệu trên production (`T-76`), bổ sung sửa chữ trực tiếp trên khung xem trước web (`C-08`).
+- **Hạn chế:** Chưa hoàn tất in thử giấy 180–200 gsm (Gate 2) và QA trực tiếp trên iPhone Safari / Android Chrome; còn lỗi `H6`; 8 bản nhạc `.wav` trong `public/audio/` đang chờ xác nhận bản quyền và nén MP3 (`C-04`); giới hạn 5 thiệp hoạt động và tự xóa sau 60 ngày.
+- **Hướng phát triển:** Khắc phục `H6`, hoàn tất các Gate kiểm thử thực tế, xác nhận cron dọn dữ liệu trên production (`T-76`), bổ sung sửa chữ trực tiếp trên khung xem trước web (`C-08`).

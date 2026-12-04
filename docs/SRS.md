@@ -42,7 +42,7 @@ Một thiết kế cho ra hai thứ gắn với nhau: bộ thiệp giấy tự l
 | Hạng mục | Hiện trạng trên web | Ghi chú / Còn lại | Ngoài phạm vi |
 |---|---|---|---|
 | Mẫu | 12 mẫu (3 mẫu/dịp x 4 dịp), 4 phong cách web, 6 bộ phối màu 1 chạm, thư viện lọc dịp + `/xem-thu/[mau]` | Chờ QA kiểm trên thiết bị thật | Dịp mới cần đổi DB (Tết, họp lớp), Group Letter |
-| Trình soạn thiệp | Canvas 2 mặt, chữ, ảnh, nền, sticker, vẽ tay, QR, đường gióng, Undo/Redo, zoom, danh sách lớp, lưu nháp cục bộ (`localStorage`) | Sửa lỗi `B11` (tab `Chữ` trên 360px làm bỏ chọn chữ) + QA iOS/Android | AI tách nền, chữ uốn cong/3D, font riêng |
+| Trình soạn thiệp | Canvas 2 mặt, chữ, ảnh, nền, sticker, vẽ tay, QR, đường gióng, Undo/Redo, zoom, danh sách lớp, lưu nháp cục bộ (`localStorage`) | Đã sửa lỗi `B11` (`de6c97e`); còn QA đầy đủ iOS/Android (`T-56`) | AI tách nền, chữ uốn cong/3D, font riêng |
 | Trình soạn trang web | Bố cục 3 cột PC / sheet trượt mobile, bấm chọn trực tiếp trên bản xem trước, chế độ Sửa vs Bấm thử | QA bàn phím mobile trên máy thật | Nhiều người cùng sửa, sửa chữ trực tiếp trên preview |
 | Trang người nhận | Mở thư (kể cả vuốt xé mép phong bì), cuộn 10 loại phần chính + hiển thị khung cũ, 4 khối tương tác, hiệu ứng đợt 1 & 2, chân trang nhắc hạn 60 ngày | QA chuyển động/âm thanh trên máy thật | Cuộn kiểu từng màn, ghi âm giọng nói |
 | In | PDF 2 trang = 1 tờ A4 hai mặt, hướng dẫn in trước khi tải | Gate 2: in giấy 180–200 gsm đo 105 x 74 mm & quét QR thật | Mô phỏng gấp 3D, khổ khác |
@@ -197,8 +197,8 @@ Mặt thiệp là khung cố định 1760 x 1240, chỉ phóng/thu cả khung; m
 - Đánh giá công khai không cần đăng nhập: tên <= 60, 1–5 sao, nhận xét 3–400 ký tự; 5 lần/giờ mỗi IP; mặc định chờ duyệt (`approved = false` trong `0005_review_moderation.sql`, hiện thông báo *"Đánh giá sẽ hiện sau khi được duyệt"*), chỉ hiển thị tối đa 24 đánh giá đã duyệt mới nhất.
 - Số liệu chỉ lấy từ dữ liệu thật; không tự đặt lời chứng thực.
 
-### FR-18 — Soạn thiệp trên điện thoại: sửa chữ và kéo thả (đã code, còn 1 lỗi nhỏ & chờ QA máy thật)
-**Hiện trạng:** đã triển khai hộp sửa chữ đầu màn hình dùng `flushSync` (mở từ chạm đúp, Sửa chữ, Sửa nội dung, Thêm chữ) với `aria-modal`, `Esc` và trả focus; vùng chạm 44 x 44 px (`hit-area.ts`), ngưỡng kéo chống lệch khi chạm chọn, nút dịch chuyển (`NudgePad.tsx`), phóng to khung nhìn tới 200%, và danh sách `Các lớp` (`LayersDialog.tsx`). Kiểm tra tự động trên `360 x 640` còn lỗi **`B11`**: khi chọn chữ rồi bấm tab `Chữ` ở thanh dưới thì bị bỏ chọn chữ (chưa hiện bảng thuộc tính). Chưa hoàn tất QA bàn phím Telex iOS & nút Back Android trên máy thật (`T-56`).
+### FR-18 — Soạn thiệp trên điện thoại: sửa chữ và kéo thả (đã sửa B11, chờ QA máy thật đầy đủ)
+**Hiện trạng:** đã triển khai hộp sửa chữ đầu màn hình dùng `flushSync` (mở từ chạm đúp, Sửa chữ, Sửa nội dung, Thêm chữ) với `aria-modal`, `Esc` và trả focus; vùng chạm 44 x 44 px (`hit-area.ts`), ngưỡng kéo chống lệch khi chạm chọn, nút dịch chuyển (`NudgePad.tsx`), phóng to khung nhìn tới 200%, và danh sách `Các lớp` (`LayersDialog.tsx`). Lỗi **`B11`** trên `360 x 640` (chọn chữ rồi bấm tab `Chữ` bị bỏ chọn) đã được sửa ở commit `de6c97e` và xác nhận trên điện thoại thật. Chưa hoàn tất QA bàn phím Telex iOS & nút Back Android trên máy thật (`T-56`).
 
 Ở 360 px, khung thiệp hiển thị chỉ khoảng 0,19 lần kích thước logic ((360 − 24) / 1760), nên chữ cỡ tối thiểu 48 px hiện cao khoảng 9 px: đó là lý do chính khiến chạm và kéo khó.
 
@@ -393,7 +393,7 @@ export const PRINT_CONFIG = {
 Mở rộng cho FR-19: thêm tin nhắn iframe → trình soạn `{ source: 'pls-preview', type: 'select', sectionId }` trong `preview-bridge.ts`; không thêm API.
 
 ## 6. Lộ trình & quy tắc làm việc
-- Chặng 1–4 và bộ FR-18 → FR-21 đều đã code xong trên nhánh `main` (285 unit tests pass, `eslint`, `typecheck`, `next build` pass). Phần còn lại gồm: sửa 2 lỗi QA (`B11` Major ở mobile 360px, `H6` Minor thiếu ảnh QR preview trong modal xuất bản), chạy các Gate kiểm thử vật lý / máy thật của Chủ dự án (`T-49`, `T-23A`, `T-56`, `T-61`, `T-73`, `T-23B`), gắn Google OAuth Client ID/Secret trên Supabase, và chạy cron/deploy (`T-76`, `T-25`).
+- Chặng 1–4 và bộ FR-18 → FR-21 đều đã code xong trên nhánh `main` (288 unit tests pass, `eslint`, `typecheck`, `next build` pass). Phần còn lại gồm: sửa lỗi QA còn lại (`H6` Minor thiếu ảnh QR preview trong modal xuất bản; `B11` đã sửa ở `de6c97e`), chạy các Gate kiểm thử vật lý / máy thật của Chủ dự án (`T-49`, `T-23A`, `T-56`, `T-61`, `T-73`, `T-23B`), gắn Google OAuth Client ID/Secret trên Supabase, và chạy cron/deploy (`T-76`, `T-25`).
 - Quy tắc bắt buộc: (1) PDF thiệp = ảnh chụp Stage `pixelRatio: 2`, đã ẩn Transformer và khung lề; chữ phong bì cũng là ảnh; không `pdf.text()`; (2) chỉ lưu tọa độ logic `1760 x 1240`, kích thước in chỉ từ `PRINT_CONFIG`; (3) miễn phí hoàn toàn (đã bỏ Donate QR); (4) commit sau mỗi task.
 
 ## 7. Cần chủ dự án chốt & trạng thái thực tế
