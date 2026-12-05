@@ -3,7 +3,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { LoaderCircle, X } from "lucide-react";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { runCelebration } from "@/lib/celebrate";
 import { AuthRequiredError, createLetter, updateLetter } from "@/lib/client/api";
@@ -12,8 +12,10 @@ import {
   saveLocalDraft,
   type DraftScope,
 } from "@/lib/editor/local-draft";
+import { allowLeave, keepLeaveWarning } from "@/lib/editor/leave-guard";
 import { useEditorStore } from "@/lib/editor/store";
 import { isInAppBrowser } from "@/lib/in-app-browser";
+import { findPlaceholders, type PlaceholderHit } from "@/lib/placeholders";
 import { loginPath } from "@/lib/safe-redirect";
 import { authBrowser, callbackUrl } from "@/lib/supabase/browser";
 import { letterPayloadSchema } from "@/lib/validation";
@@ -66,23 +68,45 @@ export function PublishDialog({ draftScope }: { draftScope?: DraftScope }) {
   const [googleBusy, setGoogleBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [needsLogin, setNeedsLogin] = useState(false);
+  const [placeholders, setPlaceholders] = useState<PlaceholderHit[]>([]);
+  // Chữ mẫu người dùng đã đồng ý giữ: không hỏi lại trong phiên này.
+  const accepted = useRef(new Set<string>());
 
   const returnPath = draftScope ? editorReturnPath(draftScope) : "/thiep-cua-toi";
 
+  /** Trả true nếu bản nháp đã nằm trên máy. */
   function flushDraft() {
-    if (draftScope) saveLocalDraft(draftScope, useEditorStore.getState().doc);
+    return Boolean(draftScope && saveLocalDraft(draftScope, useEditorStore.getState().doc) !== null);
   }
+
+  // Bấm Back từ trang Google có thể khôi phục nguyên trang này: đưa nút và cảnh báo về như cũ.
+  useEffect(() => {
+    const restored = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      keepLeaveWarning();
+      setGoogleBusy(false);
+    };
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, []);
 
   async function publish() {
     if (busy) return;
+    keepLeaveWarning();
     setOpen(true);
     setBusy(true);
     setError(undefined);
     setNeedsLogin(false);
+    setPlaceholders([]);
     try {
       const payload = useEditorStore.getState().doc;
       const check = letterPayloadSchema.safeParse(payload);
       if (!check.success) throw new Error(check.error.issues[0].message);
+      const left = findPlaceholders(payload);
+      if (left.some((hit) => !accepted.current.has(`${hit.area}|${hit.text}`))) {
+        setPlaceholders(left);
+        return;
+      }
       const target = useEditorStore.getState().published;
       if (target) await updateLetter(target.id, payload);
       else {
@@ -105,9 +129,15 @@ export function PublishDialog({ draftScope }: { draftScope?: DraftScope }) {
     }
   }
 
+  function publishAnyway() {
+    for (const hit of placeholders) accepted.current.add(`${hit.area}|${hit.text}`);
+    void publish();
+  }
+
   async function loginWithGoogle() {
     if (googleBusy) return;
-    flushDraft();
+    // Chỉ bỏ cảnh báo "Rời trang?" khi bản nháp chắc chắn đã lưu.
+    if (flushDraft()) allowLeave();
     setGoogleBusy(true);
     setError(undefined);
     try {
@@ -119,26 +149,31 @@ export function PublishDialog({ draftScope }: { draftScope?: DraftScope }) {
         },
       });
       if (oauthError) {
+        keepLeaveWarning();
         setError("Chưa chuyển được sang Google, bạn hãy thử đăng nhập bằng email/tên đăng nhập.");
         setGoogleBusy(false);
       }
     } catch {
+      keepLeaveWarning();
       setError("Chưa chuyển được sang Google, bạn hãy thử đăng nhập bằng email/tên đăng nhập.");
       setGoogleBusy(false);
     }
   }
 
+  const reviewing = !busy && placeholders.length > 0;
   const title = busy
     ? "Đang lưu lá thư..."
-    : needsLogin
-      ? "Đăng nhập để xuất bản thiệp"
-      : error
-        ? "Chưa lưu được"
-        : "Lá thư đã sẵn sàng";
+    : reviewing
+      ? "Còn chữ mẫu chưa sửa"
+      : needsLogin
+        ? "Đăng nhập để xuất bản thiệp"
+        : error
+          ? "Chưa lưu được"
+          : "Lá thư đã sẵn sàng";
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Button type="button" onClick={publish} disabled={busy}>
+      <Button type="button" onClick={() => void publish()} disabled={busy}>
         {published ? "Lưu thay đổi" : "Xuất bản"}
       </Button>
       <Dialog.Portal>
@@ -150,6 +185,28 @@ export function PublishDialog({ draftScope }: { draftScope?: DraftScope }) {
               <X />
             </Dialog.Close>
           </div>
+
+          {reviewing && (
+            <div className="mt-3 space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Người nhận sẽ thấy nguyên những chữ này trên thiệp in hoặc trang web:
+              </p>
+              <ul className="max-h-48 space-y-1.5 overflow-y-auto text-sm">
+                {placeholders.map((hit) => (
+                  <li key={`${hit.area}|${hit.text}`} className="rounded-md border bg-card px-3 py-2">
+                    <span className="text-muted-foreground">{hit.area}: </span>
+                    <strong className="break-words">{hit.text}</strong>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button type="button" variant="outline" onClick={publishAnyway}>
+                  {published ? "Vẫn lưu" : "Vẫn xuất bản"}
+                </Button>
+                <Dialog.Close render={<Button type="button" />}>Quay lại sửa</Dialog.Close>
+              </div>
+            </div>
+          )}
 
           {needsLogin && (
             <div className="mt-3 space-y-4">
@@ -218,14 +275,14 @@ export function PublishDialog({ draftScope }: { draftScope?: DraftScope }) {
                     Mở Thiệp của tôi để xóa / sửa
                   </a>
                 )}
-                <Button type="button" onClick={publish}>
+                <Button type="button" onClick={() => void publish()}>
                   Thử lại
                 </Button>
               </div>
             </div>
           )}
 
-          {!busy && !needsLogin && !error && published && (
+          {!busy && !reviewing && !needsLogin && !error && published && (
             <div className="mt-4 space-y-4">
               <SharePanel
                 slug={published.slug}

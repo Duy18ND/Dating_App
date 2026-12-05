@@ -203,7 +203,7 @@ describe("T-44 & T-33: Điểm giữ ảnh coverCrop và mẫu xem thử /xem-th
       confession: ["hero", "first_day", "memories", "reasons", "counter", "message", "interact", "ending"],
       wedding: ["hero", "counter", "memories", "interact", "ending"],
       dinner: ["hero", "counter", "interact", "ending"],
-      holiday: ["hero", "message", "memories", "ending"],
+      holiday: ["hero", "message", "memories", "interact", "ending"],
     } as const;
     for (const type of TEMPLATE_TYPES) {
       const sections = defaultWebSections(type);

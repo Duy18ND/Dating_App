@@ -9,6 +9,7 @@ import {
   type Draft,
   type FaceDraft,
 } from "@/lib/template-parts";
+import { refreshSampleDates } from "@/lib/sample-dates";
 import { TEMPLATE_VARIANTS } from "@/lib/template-variants";
 import { defaultWebSections, readyWebSections } from "@/lib/web-defaults";
 import { defaultWebStyle } from "@/lib/web-styles";
@@ -484,12 +485,13 @@ export function createFromTemplate(idOrType: string): LetterPayload {
 /**
  * Tạo bản nháp hoàn chỉnh sẵn nội dung trang web (mở đầu, lời bày tỏ, tương tác, lời kết)
  * khi người dùng chọn mẫu trong trình soạn, để có thể thử/xem trước trọn vẹn ngay lập tức.
+ * Ngày mẫu đã tới hoặc sắp tới được dời theo `now`.
  */
-export function createReadyLetterFromTemplate(idOrType: string): LetterPayload {
+export function createReadyLetterFromTemplate(idOrType: string, now = new Date()): LetterPayload {
   const doc = createFromTemplate(idOrType);
   const template = findTemplate(idOrType);
   if (template && !template.sections) {
     doc.web_config.sections = readyWebSections(template.type);
   }
-  return doc;
+  return refreshSampleDates(doc, now);
 }

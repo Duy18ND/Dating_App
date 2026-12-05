@@ -46,7 +46,7 @@ jobs:
               echo "::error::Missing required GitHub Secrets: ${list}. Add them in Settings -> Secrets and variables -> Actions."
               exit 1
             else
-              echo "::warning::Skipping Supabase migration push (missing GitHub Secrets: ${list}). See docs/SETUP_SUPABASE_GITHUB.md."
+              echo "::warning::Skipping Supabase migration push (missing GitHub Secrets: ${list}). Add them in Settings -> Secrets and variables -> Actions."
               echo "ready=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi

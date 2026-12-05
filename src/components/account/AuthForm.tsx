@@ -252,7 +252,7 @@ export function AuthForm() {
           {mode === "forgot"
             ? "Chỉ dùng được cho tài khoản đăng ký bằng email."
             : next.startsWith("/editor")
-              ? `${mode === "signup" ? "Tạo tài khoản" : "Đăng nhập"} để bắt đầu thiết kế thiệp của bạn.`
+              ? `${mode === "signup" ? "Tạo tài khoản" : "Đăng nhập"} để lưu và xuất bản thiệp của bạn.`
               : "Để tạo, sửa thiệp và xem phản hồi."}
         </p>
       </header>

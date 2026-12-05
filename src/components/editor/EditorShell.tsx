@@ -19,6 +19,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType }
 import { BrandMark, BRAND_NAME } from "@/components/BrandMark";
 import { PublishDialog } from "@/components/share/PublishDialog";
 import { Button } from "@/components/ui/button";
+import { isLeaveAllowed } from "@/lib/editor/leave-guard";
 import {
   clearLocalDraft,
   draftStorageKey,
@@ -163,7 +164,9 @@ function useLeaveWarning() {
   const dirty = useEditorStore((s) => s.doc !== s.savedDoc);
   useEffect(() => {
     if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    const warn = (event: BeforeUnloadEvent) => {
+      if (!isLeaveAllowed()) event.preventDefault();
+    };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);

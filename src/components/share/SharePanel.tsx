@@ -1,7 +1,7 @@
 "use client";
 
 import { Download } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { inputClass, Toggle } from "@/components/editor/ui";
 import { Button } from "@/components/ui/button";
 import { createQrBlob, letterUrl, quietZone } from "@/lib/render/qr";
@@ -11,16 +11,19 @@ import { PrintDialog } from "./PrintDialog";
 import { PrintGuide } from "./PrintGuide";
 
 const QR_PNG_PX = 1024;
+const QR_PREVIEW_PX = 480;
+
+/** Màu và icon của mã QR đang đặt trên mặt sau thiệp. */
+function qrDesign(canvas: CanvasData) {
+  const element = canvas.faces.inside.elements.find((el) => el.type === "qr_code");
+  return { color: element?.fill ?? "#2B2623", iconId: element?.iconId };
+}
+
+const letterQrBlob = (url: string, size: number, design: ReturnType<typeof qrDesign>) =>
+  createQrBlob({ url, size, ...design, margin: quietZone(size) });
 
 async function downloadQr(url: string, slug: string, canvas: CanvasData) {
-  const design = canvas.faces.inside.elements.find((el) => el.type === "qr_code");
-  const blob = await createQrBlob({
-    url,
-    size: QR_PNG_PX,
-    color: design?.fill ?? "#2B2623",
-    iconId: design?.iconId,
-    margin: quietZone(QR_PNG_PX),
-  });
+  const blob = await letterQrBlob(url, QR_PNG_PX, qrDesign(canvas));
   const objectUrl = URL.createObjectURL(blob);
   const link = Object.assign(document.createElement("a"), {
     href: objectUrl,
@@ -29,6 +32,47 @@ async function downloadQr(url: string, slug: string, canvas: CanvasData) {
   link.click();
   // Đợi trình duyệt bắt đầu tải rồi mới thu hồi.
   setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+}
+
+/** Ảnh mã QR đúng như sẽ tải về, để quét thử ngay trên màn hình (H6). */
+function QrPreview({ url, canvas }: { url: string; canvas: CanvasData }) {
+  const { color, iconId } = qrDesign(canvas);
+  const key = `${url}|${color}|${iconId ?? ""}`;
+  const [result, setResult] = useState<{ key: string; src?: string }>();
+  const current = result?.key === key ? result : undefined;
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | undefined;
+    letterQrBlob(url, QR_PREVIEW_PX, { color, iconId }).then(
+      (blob) => {
+        if (!active) return;
+        objectUrl = URL.createObjectURL(blob);
+        setResult({ key, src: objectUrl });
+      },
+      () => active && setResult({ key }),
+    );
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [key, url, color, iconId]);
+
+  return (
+    <figure className="flex flex-col items-center gap-1.5">
+      <div className="flex size-44 items-center justify-center rounded-lg border bg-white p-1">
+        {current?.src ? (
+          // eslint-disable-next-line @next/next/no-img-element -- ảnh blob tạo tại trình duyệt
+          <img src={current.src} alt="Mã QR mở lá thư" className="size-full" />
+        ) : (
+          <span role="status" className="px-3 text-center text-xs text-neutral-600">
+            {current ? "Không hiện được mã QR, hãy thử nút tải bên dưới." : "Đang tạo mã QR..."}
+          </span>
+        )}
+      </div>
+      <figcaption className="text-xs text-muted-foreground">Quét thử bằng camera điện thoại</figcaption>
+    </figure>
+  );
 }
 
 export function LinkRow({ label, url }: { label: string; url: string }) {
@@ -71,6 +115,8 @@ export function SharePanel({
   return (
     <div className="space-y-4">
       <LinkRow label="Link lá thư" url={url} />
+
+      <QrPreview url={url} canvas={canvas} />
 
       <Button
         type="button"
