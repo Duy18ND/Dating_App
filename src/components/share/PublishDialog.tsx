@@ -3,7 +3,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { LoaderCircle, X } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { runCelebration } from "@/lib/celebrate";
 import { AuthRequiredError, createLetter, updateLetter } from "@/lib/client/api";
@@ -12,6 +12,7 @@ import {
   saveLocalDraft,
   type DraftScope,
 } from "@/lib/editor/local-draft";
+import { allowLeave, keepLeaveWarning } from "@/lib/editor/leave-guard";
 import { useEditorStore } from "@/lib/editor/store";
 import { isInAppBrowser } from "@/lib/in-app-browser";
 import { findPlaceholders, type PlaceholderHit } from "@/lib/placeholders";
@@ -73,12 +74,25 @@ export function PublishDialog({ draftScope }: { draftScope?: DraftScope }) {
 
   const returnPath = draftScope ? editorReturnPath(draftScope) : "/thiep-cua-toi";
 
+  /** Trả true nếu bản nháp đã nằm trên máy. */
   function flushDraft() {
-    if (draftScope) saveLocalDraft(draftScope, useEditorStore.getState().doc);
+    return Boolean(draftScope && saveLocalDraft(draftScope, useEditorStore.getState().doc) !== null);
   }
+
+  // Bấm Back từ trang Google có thể khôi phục nguyên trang này: đưa nút và cảnh báo về như cũ.
+  useEffect(() => {
+    const restored = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      keepLeaveWarning();
+      setGoogleBusy(false);
+    };
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, []);
 
   async function publish() {
     if (busy) return;
+    keepLeaveWarning();
     setOpen(true);
     setBusy(true);
     setError(undefined);
@@ -122,7 +136,8 @@ export function PublishDialog({ draftScope }: { draftScope?: DraftScope }) {
 
   async function loginWithGoogle() {
     if (googleBusy) return;
-    flushDraft();
+    // Chỉ bỏ cảnh báo "Rời trang?" khi bản nháp chắc chắn đã lưu.
+    if (flushDraft()) allowLeave();
     setGoogleBusy(true);
     setError(undefined);
     try {
@@ -134,10 +149,12 @@ export function PublishDialog({ draftScope }: { draftScope?: DraftScope }) {
         },
       });
       if (oauthError) {
+        keepLeaveWarning();
         setError("Chưa chuyển được sang Google, bạn hãy thử đăng nhập bằng email/tên đăng nhập.");
         setGoogleBusy(false);
       }
     } catch {
+      keepLeaveWarning();
       setError("Chưa chuyển được sang Google, bạn hãy thử đăng nhập bằng email/tên đăng nhập.");
       setGoogleBusy(false);
     }
@@ -149,10 +166,10 @@ export function PublishDialog({ draftScope }: { draftScope?: DraftScope }) {
     : reviewing
       ? "Còn chữ mẫu chưa sửa"
       : needsLogin
-      ? "Đăng nhập để xuất bản thiệp"
-      : error
-        ? "Chưa lưu được"
-        : "Lá thư đã sẵn sàng";
+        ? "Đăng nhập để xuất bản thiệp"
+        : error
+          ? "Chưa lưu được"
+          : "Lá thư đã sẵn sàng";
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>

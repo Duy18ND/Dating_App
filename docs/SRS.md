@@ -1,12 +1,12 @@
-> **SRS v2.0 — nguồn chuẩn hiện hành** (cập nhật 01/12/2026). File Word đồng bộ tương ứng là `docs/SRS_Phygital_Letter_Studio_V2.docx` và file theo dõi công việc là `docs/Base_Task_Backlog_Phygital_Letter.xlsx`.
+> **SRS v2.0 — nguồn chuẩn hiện hành** (cập nhật 05/12/2026). File Word đồng bộ tương ứng là `docs/SRS_Phygital_Letter_Studio_V2.docx` và file theo dõi công việc là `docs/Base_Task_Backlog_Phygital_Letter.xlsx`.
 
 # SOFTWARE REQUIREMENTS SPECIFICATION — VERSION 2.0
 **Thư Nhỏ** (tên dự án: Phygital Letter Studio). Trình thiết kế bộ quà mini (phong bì C7 và tấm thiệp phẳng, in trọn trên 1 tờ A4 hai mặt) tự cắt dán tại nhà, kèm trang web cuộn dọc mở bằng mã QR.
 
 | Thông tin | Chi tiết |
 |---|---|
-| Phiên bản | v2.0 — gộp lịch sử v1.1–v1.8, cập nhật theo code hiện hành trên nhánh `main` (bao gồm FR-18 → FR-21, gỡ Donate QR, nâng cấp Google OAuth và lưu nháp cục bộ) |
-| Ngày cập nhật | 01/12/2026 |
+| Phiên bản | v2.0 — gộp lịch sử v1.1–v1.8, cập nhật theo code hiện hành trên nhánh `main` (bao gồm FR-18 → FR-21, gỡ Donate QR, nâng cấp Google OAuth, lưu nháp cục bộ, dùng thử không đăng nhập và thư viện 15 mẫu) |
+| Ngày cập nhật | 05/12/2026 |
 | Mô hình vận hành | Miễn phí hoàn toàn (đã gỡ bỏ mục Donate/QR ngân hàng ở phiên bản hiện tại) |
 | Kênh ra mắt | Threads |
 | Công nghệ | Next.js (App Router, bản có thay đổi lớn: đọc `node_modules/next/dist/docs/` trước khi code), TypeScript, Tailwind CSS, React-Konva, Zustand, Zod, jsPDF, Supabase (Auth + Postgres), Cloudflare R2 hoặc kho S3 tương thích |
@@ -26,6 +26,7 @@
 | sau v1.8 (theo code, 28–30/11) | Khung tự do (board) rồi gỡ khỏi trình soạn; bộ sáng tạo (12 khung ảnh, 12 nền giấy, phối màu 1 chạm, băng rôn, Photobooth, thẻ cào); khối Hồi âm; nhạc tự tải lên kèm cắt đoạn; cộng đồng trang chủ; slug 12 ký tự; giới hạn 5 thiệp đang hoạt động mỗi tài khoản; bỏ captcha Turnstile; sửa chữ và kéo thả trên điện thoại (bước đầu). |
 | **v2.0** | Đặc tả lại theo code; thêm FR-17 (cộng đồng), FR-18 (soạn thiệp điện thoại), FR-19 (trình soạn web trực quan), FR-20 (hiệu ứng đợt 2), FR-21 (thư viện 12 mẫu). |
 | cập nhật 01/12/2026 | Hoàn thiện 12 mẫu + hiệu ứng đợt 2; duyệt đánh giá & giới hạn lượt truy cập trang chủ; nâng cấp nút đăng nhập Google (`AuthForm.tsx`); tự động lưu bản nháp cục bộ (`localStorage`); gỡ bỏ hẳn tính năng Donate QR; dọn tài liệu dư thừa. |
+| cập nhật 05/12/2026 | Trình soạn mở cho khách dùng thử, chỉ đăng nhập khi xuất bản; gợi ý 4 bước; thẻ đánh giá nhanh sau xuất bản; thêm 3 mẫu Noel & Tết (tổng 15). Sửa lỗi: giữ nháp đang điền dở, dời ngày mẫu đã qua, cảnh báo chữ mẫu trước khi xuất bản, giữ `next` khi đăng nhập hỏng, ảnh QR xem trước (`H6`). |
 
 ## 1. Tổng quan & phạm vi
 
@@ -33,7 +34,7 @@
 Một thiết kế cho ra hai thứ gắn với nhau: bộ thiệp giấy tự lắp nằm trọn trên một tờ A4 hai mặt, và trang web riêng mở từ mã QR trên thiệp (nhạc, ảnh, câu chuyện, phản hồi). Sửa trang web không phải in lại thiệp.
 
 ### 1.2. Người dùng
-- **Người tạo:** người trẻ Việt Nam 18–28 tuổi, biết sản phẩm qua Threads; thiết kế trên PC hoặc điện thoại; bắt buộc đăng nhập.
+- **Người tạo:** người trẻ Việt Nam 18–28 tuổi, biết sản phẩm qua Threads; thiết kế trên PC hoặc điện thoại; soạn thử không cần tài khoản, đăng nhập khi xuất bản hoặc tải ảnh/nhạc riêng.
 - **Người nhận:** quét QR hoặc mở link, thường trong trình duyệt nhúng (Threads, Messenger, Instagram, Zalo); không đăng nhập.
 - **Dịp ưu tiên:** tỏ tình / kỷ niệm. Mời cưới, mời ăn / hẹn hò, sinh nhật / Giáng sinh dùng chung nền tảng.
 
@@ -41,12 +42,12 @@ Một thiết kế cho ra hai thứ gắn với nhau: bộ thiệp giấy tự l
 
 | Hạng mục | Hiện trạng trên web | Ghi chú / Còn lại | Ngoài phạm vi |
 |---|---|---|---|
-| Mẫu | 12 mẫu (3 mẫu/dịp x 4 dịp), 4 phong cách web, 6 bộ phối màu 1 chạm, thư viện lọc dịp + `/xem-thu/[mau]` | Chờ QA kiểm trên thiết bị thật | Dịp mới cần đổi DB (Tết, họp lớp), Group Letter |
+| Mẫu | 15 mẫu (tỏ tình, mời cưới, mời ăn: mỗi dịp 3; sinh nhật / lễ: 6, gồm 4 mẫu Noel & Tết), 4 phong cách web, 6 bộ phối màu 1 chạm, thư viện lọc dịp + `/xem-thu/[mau]` | Chờ QA kiểm trên thiết bị thật | Dịp mới cần đổi DB (Tết, họp lớp), Group Letter |
 | Trình soạn thiệp | Canvas 2 mặt, chữ, ảnh, nền, sticker, vẽ tay, QR, đường gióng, Undo/Redo, zoom, danh sách lớp, lưu nháp cục bộ (`localStorage`) | Đã sửa lỗi `B11` (`de6c97e`); còn QA đầy đủ iOS/Android (`T-56`) | AI tách nền, chữ uốn cong/3D, font riêng |
 | Trình soạn trang web | Bố cục 3 cột PC / sheet trượt mobile, bấm chọn trực tiếp trên bản xem trước, chế độ Sửa vs Bấm thử | QA bàn phím mobile trên máy thật | Nhiều người cùng sửa, sửa chữ trực tiếp trên preview |
 | Trang người nhận | Mở thư (kể cả vuốt xé mép phong bì), cuộn 10 loại phần chính + hiển thị khung cũ, 4 khối tương tác, hiệu ứng đợt 1 & 2, chân trang nhắc hạn 60 ngày | QA chuyển động/âm thanh trên máy thật | Cuộn kiểu từng màn, ghi âm giọng nói |
 | In | PDF 2 trang = 1 tờ A4 hai mặt, hướng dẫn in trước khi tải | Gate 2: in giấy 180–200 gsm đo 105 x 74 mm & quét QR thật | Mô phỏng gấp 3D, khổ khác |
-| Tài khoản | Email/tên đăng nhập + mật khẩu, nút Google OAuth (khi bật `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true`), Thiệp của tôi, hết hạn 60 ngày | Gắn Client ID/Secret Google lên Supabase + CF Workers để chạy thật | Gói trả phí, dashboard thống kê |
+| Tài khoản | Soạn thử không cần đăng nhập; email/tên đăng nhập + mật khẩu, nút Google OAuth, Thiệp của tôi, hết hạn 60 ngày | Gắn Client ID/Secret Google lên Supabase + CF Workers để chạy thật | Gói trả phí, dashboard thống kê |
 
 ## 2. Thiết kế giao diện & chuẩn in
 
@@ -78,7 +79,7 @@ Cả bộ in trên **đúng 1 tờ A4 dọc, hai mặt** (PDF 2 trang, in đảo
 | Công cụ canvas | Cột trái: Mẫu, Chữ, Ảnh, Nền, Sticker, Vẽ tay, Mã QR (mặt trước ẩn Vẽ tay). Bảng thuộc tính rộng 320 px. Thanh thao tác phía trên canvas. | Thanh dưới (cùng các công cụ) + bảng trượt cao 45dvh. Thanh nổi khi chọn phần tử (Sửa chữ, thuộc tính, căn giữa, lớp, khóa, nhân bản, xóa). |
 | Thao tác canvas | Kéo chuột, đường gióng (giữ Ctrl để bỏ), Ctrl+Z/Y, Ctrl+D, Delete, mũi tên (Shift = 10 px), Enter để sửa chữ, Esc. | 1 ngón kéo; 2 ngón co giãn/xoay phần tử đang chọn; `touch-action: none` trên canvas. Sửa chữ mở ô nhập ở đầu màn hình (FR-18). |
 | Tab Trang web | Cột ô nhập 384 px (Nội dung / Phong cách / Nhạc nền) + xem trước iframe (Điện thoại 390 x 780 / PC 1366 x 800). | Chuyển qua lại **Soạn** / **Xem trước**. |
-| Xuất bản | Hộp thoại: link + link `?to=` + nút `Tải mã QR (PNG)` + `Tải PDF bộ in` (kèm hướng dẫn in). *(Ghi chú QA `H6`: chưa hiển thị ảnh QR xem trước trực tiếp trong hộp thoại.)* | Xếp một cột. |
+| Xuất bản | Hộp thoại: link + ảnh QR xem trước + nút `Tải mã QR (PNG)` + `Tải PDF bộ in` (kèm hướng dẫn in). Còn chữ mẫu thì hỏi lại trước; khách chưa đăng nhập được mời đăng nhập. | Xếp một cột. |
 
 ## 3. Yêu cầu chức năng
 
@@ -92,7 +93,11 @@ Cả bộ in trên **đúng 1 tờ A4 dọc, hai mặt** (PDF 2 trang, in đảo
 | Mời ăn / Hẹn hò (`dinner`) | Poll, Đồng ý (né nút), Hồi âm | doodle |
 | Sinh nhật / Giáng sinh (`holiday`) | Đồng ý, Hồi âm | pastel |
 
-Phần web mặc định lấy từ `src/lib/web-defaults.json`. Trong trình soạn chỉ bật sẵn Mở đầu, Lời bày tỏ, Câu hỏi & Tương tác, Lời kết (các phần khác tắt và để trống); trang `/xem-thu/[mau]` dùng bản có đủ nội dung mẫu. Chọn mẫu tạo bản sao độc lập. Đổi mẫu khi đang có thay đổi chưa lưu phải hỏi xác nhận; thư đã xuất bản không đổi được mẫu. Mở rộng: FR-21 (đã có 12 mẫu, 3 mẫu/dịp).
+Phần web mặc định lấy từ `src/lib/web-defaults.json`. Trong trình soạn, 4 mẫu mặc định được điền sẵn nội dung tự nhiên (không có `[...]`) cho Mở đầu, Lời kết và tùy mẫu thêm Lời bày tỏ, Điều mình thích, Con số; mẫu khác dùng đúng các phần khai trong thư viện. Trang `/xem-thu/[mau]` dùng bản có đủ nội dung mẫu.
+
+**Ngày mẫu** (`src/lib/sample-dates.ts`) được dời khi dựng thư mới, ảnh mẫu và bản xem thử: mời ăn giữ ngày mẫu nếu còn >= 2 ngày, không thì lấy thứ Bảy đầu tiên sau 3 ngày; mời cưới giữ 10/01/2027 nếu còn >= 14 ngày, không thì lấy Chủ nhật đầu tiên sau 60 ngày (đổi cùng lúc đếm ngược, RSVP, chữ in); Tết đếm tới mùng 1 kế tiếp theo giờ Việt Nam (bảng đến 2035).
+
+**Lỗi còn mở (`T-84`):** mẫu mặc định `holiday` bật khối Đồng ý và Hồi âm nhưng danh sách phần web thiếu `interact`, nên người nhận không thấy hai khối này. Chọn mẫu tạo bản sao độc lập. Đổi mẫu khi đang có thay đổi chưa lưu phải hỏi xác nhận; thư đã xuất bản không đổi được mẫu. Mở rộng: FR-21 (đã có 15 mẫu).
 
 ### FR-02 — Trình soạn canvas
 - Chọn, kéo, đổi cỡ, xoay, nhân bản, khóa, đổi lớp; Undo/Redo theo store Zustand (các lần gõ liên tiếp cùng trường gộp một bước). Đường gióng kiểu Canva (`src/lib/editor/snap.ts`) và nút căn giữa.
@@ -119,6 +124,8 @@ Vùng viết bút thật: khối dòng kẻ / chấm bi (`lined_area`). Bút v�
 - **4 khối:** (1) Đồng ý: câu hỏi <= 200, hai nút <= 40 ký tự, tùy chọn nút Từ chối né tay; (2) RSVP + Maps: ngày giờ, địa điểm, link bản đồ http(s), số khách 1–20; (3) Poll: 2–4 lựa chọn khác nhau, <= 120 ký tự; (4) **Hồi âm**: lời mời <= 200, gợi ý <= 160, tối đa 6 cảm xúc nhanh <= 60 ký tự; người nhận chọn cảm xúc hoặc viết lời (<= 1000). Hồi âm lưu vào `responses` với `action_type = 'accept'`, `status = 'reply'` để không phải đổi ràng buộc DB.
 
 ### FR-07 — Xuất bản, QR động & PDF
+- Trước khi xuất bản hoặc lưu, nếu còn chữ giữ chỗ của mẫu (`[...]`, `(điền ...)`, `(Tên địa điểm)`, `Tên cô dâu`, `Tên chú rể`, `— Tên của bạn`) trên thiệp, phong bì, khối hoặc phần web đang bật thì liệt kê và cho chọn `Quay lại sửa` hoặc `Vẫn xuất bản` (`src/lib/placeholders.ts`). Đây là cảnh báo, không chặn.
+- Hộp thoại sau xuất bản và trang chi tiết thiệp hiện ảnh mã QR xem trước để quét thử.
 - Slug **12 ký tự** ngẫu nhiên `[0-9a-z]`, đường dẫn `/l/[slug]`. Sửa thiệp không đổi slug.
 - Bấm tải PDF hiện hộp thoại hướng dẫn in (cài đặt máy in, cách đo lại thiệp, bảng kích thước từ PRINT_CONFIG). PDF đặt `PrintScaling=None`, `Duplex=DuplexFlipLongEdge`.
 - PDF 2 trang: trang 1 phong bì + mặt trước thiệp; trang 2 mặt sau thiệp. Luôn vẽ lại từ thiết kế đang lưu.
@@ -164,9 +171,9 @@ Chữ lồng <= 12 ký tự, một câu <= 80 ký tự, phông; in trên nắp t
 Hiện hai trang sẽ in bằng **cùng hàm** xuất PDF; nút **Tải PDF thử** trước khi xuất bản (QR mở `/xem-thu/[mau]`, có cảnh báo không dùng bản thử để tặng).
 
 ### FR-14 — Tài khoản & Thiệp của tôi
-- Bắt buộc đăng nhập: `/editor`, `/thiep-cua-toi`, mọi API tạo/sửa/xóa/tải lên/xem phản hồi. Không cần: trang chủ, `/l/[slug]`, gửi phản hồi, ghi lượt mở, đăng nhập, chính sách riêng tư. Chuyển hướng sau đăng nhập chỉ nhận đường dẫn nội bộ.
-- Đăng nhập: tên đăng nhập 3–32 ký tự (ánh xạ nội bộ sang `@user.phygital.invalid`, cần tắt Confirm email) hoặc email + mật khẩu >= 8 ký tự; quên mật khẩu cho email thật; Google OAuth khi `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true` (nút Google SVG 4 màu có trạng thái đang chuyển trang; cần điền Client ID/Secret trên Supabase). Trình duyệt nhúng: tắt nút Google, hướng dẫn mở bằng Chrome/Safari. Phiên lưu qua cookie `@supabase/ssr` (`src/proxy.ts`). **Không dùng captcha**.
-- Lưu nháp cục bộ (`src/lib/editor/local-draft.ts`): trong `/editor`, trình soạn tự động lưu bản nháp vào `localStorage` (debounce 800 ms + `pagehide`/`visibilitychange`, tách theo `new:<template>` và `edit:<id>`, TTL 14 ngày), hiện nhãn `Đã lưu nháp` và thanh `Khôi phục / Bỏ qua` khi tải lại trang; tự xóa khi Xuất bản / Lưu thay đổi.
+- Bắt buộc đăng nhập: `/thiep-cua-toi`, `/doi-mat-khau`, mọi API tạo/sửa/xóa/tải lên/xem phản hồi. `/editor` mở cho khách soạn thử: dùng được chữ, mẫu, sticker, nền, nhạc có sẵn; tải ảnh/nhạc riêng và xuất bản thì phải đăng nhập. Bấm Xuất bản khi chưa đăng nhập: lưu nháp, mời đăng nhập, quay lại `/editor?...&tiep-tuc=1` và tự khôi phục nháp. Không cần: trang chủ, `/l/[slug]`, gửi phản hồi, ghi lượt mở, đăng nhập, chính sách riêng tư. Chuyển hướng sau đăng nhập chỉ nhận đường dẫn nội bộ; hủy Google hoặc link hỏng vẫn giữ `next`.
+- Đăng nhập: tên đăng nhập 3–32 ký tự (ánh xạ nội bộ sang `@user.phygital.invalid`, cần tắt Confirm email) hoặc email + mật khẩu >= 8 ký tự; quên mật khẩu cho email thật; Google OAuth (nút Google SVG 4 màu có trạng thái đang chuyển trang; cần điền Client ID/Secret trên Supabase). Trình duyệt nhúng: tắt nút Google, hướng dẫn mở bằng Chrome/Safari. Phiên lưu qua cookie `@supabase/ssr` (`src/proxy.ts`). **Không dùng captcha**.
+- Lưu nháp cục bộ (`src/lib/editor/local-draft.ts`): trong `/editor`, trình soạn tự động lưu bản nháp vào `localStorage` (debounce 800 ms + `pagehide`/`visibilitychange`, tách theo `new:<template>` và `edit:<id>`, TTL 14 ngày), giữ cả nháp có khối tương tác đang điền dở (luật điền đủ chỉ kiểm khi xuất bản), hiện nhãn `Đã lưu nháp` và thanh `Khôi phục / Bỏ qua` khi tải lại trang; tự xóa khi Xuất bản / Lưu thay đổi.
 - **Mỗi tài khoản tối đa 5 thiệp đang hoạt động** (chưa hết hạn). Tạo thiệp thứ 6 trả 409 kèm hướng dẫn xóa bớt hoặc sửa thiệp cũ.
 - Thiệp của tôi: danh sách mới nhất trước; tên, ảnh mặt trước, ngày tạo, ngày hết hạn, lượt mở, số phản hồi; Sửa, Xem thử, QR (PNG), Tải PDF, chia sẻ ?to=, Xóa (xác nhận). Còn <= 7 ngày thì cảnh báo và gợi ý quay màn hình. Chi tiết `/thiep-cua-toi/[id]` có phản hồi và hồi âm.
 - Xóa tài khoản xóa mọi thiệp và phản hồi; ảnh do cron dọn. Server xác minh phiên với Supabase; thiệp không tồn tại và thiệp người khác cùng trả 404; API thay đổi dữ liệu kiểm tra Origin.
@@ -195,6 +202,7 @@ Mặt thiệp là khung cố định 1760 x 1240, chỉ phóng/thu cả khung; m
 ### FR-17 — Cộng đồng trên trang chủ (đã hoàn thiện theo C-06)
 - Đếm lượt truy cập trang chủ (`POST /api/community/visit`, bảng `site_metrics`, giới hạn 3 lần/IP/giờ).
 - Đánh giá công khai không cần đăng nhập: tên <= 60, 1–5 sao, nhận xét 3–400 ký tự; 5 lần/giờ mỗi IP; mặc định chờ duyệt (`approved = false` trong `0005_review_moderation.sql`, hiện thông báo *"Đánh giá sẽ hiện sau khi được duyệt"*), chỉ hiển thị tối đa 24 đánh giá đã duyệt mới nhất.
+- Sau khi xuất bản, hộp thoại có thẻ đánh giá nhanh gửi vào cùng hàng chờ duyệt.
 - Số liệu chỉ lấy từ dữ liệu thật; không tự đặt lời chứng thực.
 
 ### FR-18 — Soạn thiệp trên điện thoại: sửa chữ và kéo thả (đã sửa B11, chờ QA máy thật đầy đủ)
@@ -315,7 +323,7 @@ Số lượng mẫu đợt đầu, có lưu id mẫu vào thư hay không: xem C
 `/l/[slug]` hiện phong bì dưới 2 giây trên 4G; ảnh web tải lười; mở phong bì và cuộn mượt. iOS Safari 16+, Chrome Android, Chrome/Edge/Safari desktop, và trình duyệt nhúng Threads/Messenger/Instagram/Zalo.
 
 ### 4.3. Dọn dữ liệu (60 ngày)
-Thư hết hạn sau 60 ngày (`expires_at`); `GET /api/letters/[slug]` từ chối thư quá hạn. Cron (khi được lên lịch, xem C-07) xóa thư quá hạn, ảnh/nhạc mồ côi sau 24 giờ không gắn thư nào, và sổ đếm giới hạn cũ hơn 48 giờ. Không có chức năng tải bản lưu (ZIP/HTML); web gợi ý quay màn hình và nhắc hạn (hiện ở Thiệp của tôi). Tài khoản không bị xóa theo thư.
+Thư hết hạn sau 60 ngày (`expires_at`); `GET /api/letters/[slug]` từ chối thư quá hạn. Cron (GitHub Actions gọi hằng ngày, xem C-07; còn chờ gắn secret `T-76`) xóa thư quá hạn, ảnh/nhạc mồ côi sau 24 giờ không gắn thư nào, và sổ đếm giới hạn cũ hơn 48 giờ. Không có chức năng tải bản lưu (ZIP/HTML); web gợi ý quay màn hình và nhắc hạn (hiện ở Thiệp của tôi). Tài khoản không bị xóa theo thư.
 
 ### 4.4. Bảo mật & chống spam
 - Supabase bật RLS, không có policy cho anon; chỉ server truy cập bằng service role.
@@ -330,7 +338,7 @@ Thư hết hạn sau 60 ngày (`expires_at`); `GET /api/letters/[slug]` từ ch�
 | Gửi phản hồi | 20 | IP, từng thư |
 | Ghi lượt mở | 10 | IP, từng thư |
 | Gửi đánh giá trang chủ | 5 | IP |
-| Ghi lượt truy cập trang chủ | Không giới hạn | (xem C-06) |
+| Ghi lượt truy cập trang chủ | 3 | IP |
 
 - API công khai không trả `owner_id` hay IP hash; mọi URL ảnh/nhạc phải thuộc bảng `uploads` của đúng chủ và đúng thư.
 
@@ -387,20 +395,20 @@ export const PRINT_CONFIG = {
 | GET | /api/community | Công khai | Thống kê và đánh giá trang chủ |
 | POST | /api/community/visit | Origin | Tăng lượt truy cập |
 | POST | /api/community/reviews | Origin + giới hạn | Gửi đánh giá |
-| GET | /api/cron/cleanup | Header `Authorization: Bearer $CRON_SECRET` | Dọn thư hết hạn, upload mồ côi, sổ đếm. Chưa có lịch gọi (C-07) |
+| GET | /api/cron/cleanup | Header `Authorization: Bearer $CRON_SECRET` | Dọn thư hết hạn, upload mồ côi, sổ đếm. Lịch hằng ngày trong `cleanup.yml` (C-07) |
 | GET | /auth/callback | — | Hoàn tất đăng nhập Supabase (chỉ chuyển hướng nội bộ) |
 
 Mở rộng cho FR-19: thêm tin nhắn iframe → trình soạn `{ source: 'pls-preview', type: 'select', sectionId }` trong `preview-bridge.ts`; không thêm API.
 
 ## 6. Lộ trình & quy tắc làm việc
-- Chặng 1–4 và bộ FR-18 → FR-21 đều đã code xong trên nhánh `main` (288 unit tests pass, `eslint`, `typecheck`, `next build` pass). Phần còn lại gồm: sửa lỗi QA còn lại (`H6` Minor thiếu ảnh QR preview trong modal xuất bản; `B11` đã sửa ở `de6c97e`), chạy các Gate kiểm thử vật lý / máy thật của Chủ dự án (`T-49`, `T-23A`, `T-56`, `T-61`, `T-73`, `T-23B`), gắn Google OAuth Client ID/Secret trên Supabase, và chạy cron/deploy (`T-76`, `T-25`).
+- Chặng 1–4 và bộ FR-18 → FR-21 đều đã code xong (333 unit tests pass, `eslint`, `typecheck`, `next build` pass). Phần còn lại gồm: sửa lỗi mẫu `holiday` thiếu phần tương tác (`T-84`; `B11` và `H6` đã sửa), chạy các Gate kiểm thử vật lý / máy thật của Chủ dự án (`T-49`, `T-23A`, `T-56`, `T-61`, `T-73`, `T-23B`), gắn Google OAuth Client ID/Secret trên Supabase, và chạy cron/deploy (`T-76`, `T-25`).
 - Quy tắc bắt buộc: (1) PDF thiệp = ảnh chụp Stage `pixelRatio: 2`, đã ẩn Transformer và khung lề; chữ phong bì cũng là ảnh; không `pdf.text()`; (2) chỉ lưu tọa độ logic `1760 x 1240`, kích thước in chỉ từ `PRINT_CONFIG`; (3) miễn phí hoàn toàn (đã bỏ Donate QR); (4) commit sau mỗi task.
 
 ## 7. Cần chủ dự án chốt & trạng thái thực tế
 
 Các mục C-01 → C-12 đã chốt và đa số đã áp dụng vào code (`Base_Task_Backlog_Phygital_Letter.xlsx`). Riêng **C-03** đã chuyển sang gỡ bỏ hẳn Donate QR theo yêu cầu ngày 01/12/2026; **C-04** còn chờ xác nhận bản quyền 8 bản nhạc có sẵn.
 
-| Mã | Điểm lệch / câu hỏi | Tình trạng code hiện tại (01/12/2026) | Quyết định đã chốt | Trạng thái áp dụng |
+| Mã | Điểm lệch / câu hỏi | Tình trạng code hiện tại (05/12/2026) | Quyết định đã chốt | Trạng thái áp dụng |
 |---|---|---|---|---|
 | C-01 | Số ảnh tối đa trang web | `maxWebImages = 12` (Photobooth tối đa 8) | Giữ 12 ảnh trang web (Photobooth tối đa 8) | **Đã khớp code & tài liệu** |
 | C-02 | Khung tự do (board) | Chỉ hiển thị khung của thư cũ tới khi hết hạn; trình soạn không tạo mới | Bỏ Khung tự do khỏi trình soạn | **Đã khớp code & tài liệu** |
@@ -411,6 +419,6 @@ Các mục C-01 → C-12 đã chốt và đa số đã áp dụng vào code (`Ba
 | C-07 | Nơi chạy production và lịch cron | Đã có Cloudflare Workers (`wrangler.jsonc`) + `.github/workflows/cleanup.yml` chạy hàng ngày | Production trên Cloudflare Workers; GitHub Actions gọi `/api/cron/cleanup` | **Đã có workflow; chờ test chạy `E5`** |
 | C-08 | Sửa chữ trực tiếp trên bản xem trước web | Sửa trong bảng thuộc tính | Chưa làm; sửa trong bảng thuộc tính | **Đã chốt (chưa làm)** |
 | C-09 | Phạm vi hiệu ứng | Chỉ danh sách FR-20 đợt 2; 1 lớp hạt | Chỉ danh sách đợt 2 FR-20; bỏ 4 phong cách đợt 2 | **Đã xong (`734e49c`, `eb096fd`)** |
-| C-10 | Thư viện mẫu | 12 mẫu (3 mẫu mỗi dịp x 4 dịp); không lưu id mẫu | 3 mẫu trang mỗi dịp (12 mẫu); không lưu id mẫu | **Đã xong (`67545ba`, `0c27f4d`)** |
+| C-10 | Thư viện mẫu | 15 mẫu (thêm 3 mẫu Noel & Tết ngày 05/12/2026); không lưu id mẫu | 3 mẫu trang mỗi dịp (12 mẫu); không lưu id mẫu | **Đã xong (`67545ba`, `0c27f4d`)** |
 | C-11 | Mức WCAG | Tuân thủ tiêu điểm rõ, vùng chạm, `aria-live`, `prefers-reduced-motion` | WCAG 2.2 AA | **Đã áp dụng & kiểm tra** |
 | C-12 | Cử chỉ 2 ngón trên canvas điện thoại | Giữ 2 ngón co giãn/xoay phần tử; phóng khung bằng nút +/- | Phóng khung bằng nút; giữ 2 ngón cho phần tử | **Đã xong (`afabbd5`)** |
