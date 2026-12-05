@@ -120,7 +120,7 @@ npm run dev
 
 - **Kiểm thử cục bộ:** `npm run lint`, `npm run typecheck`, `npm test` (39 file test / 363 test case Vitest, chạy qua `scripts/test.mjs`), `npm run build`.
 - **CI/CD (GitHub Actions):** `ci.yml` chạy đủ 4 bước kiểm tra khi push/PR; `supabase-migrations.yml` tự đẩy SQL khi đổi `supabase/migrations/**`; `cleanup.yml` gọi `/api/cron/cleanup` lúc `02:00` giờ Việt Nam hằng ngày.
-- **Deploy production:** Build và đẩy lên Cloudflare Workers qua `npm run cf:deploy` (cấu hình tại `wrangler.jsonc` và `open-next.config.ts`).
+- **Deploy production:** Build và đẩy lên Cloudflare Workers qua `npm run cf:deploy` (cấu hình tại `wrangler.jsonc` và `open-next.config.ts`). Trên Windows, `cf:build` cần quyền tạo symlink (bật Developer Mode) và có thể lỗi `ENOENT` khi đường dẫn dự án có dấu tiếng Việt; khi đó build từ đường dẫn không dấu, WSL hoặc Linux.
 
 ## Hạn chế hiện tại và hướng phát triển
 
