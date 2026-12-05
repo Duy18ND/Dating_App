@@ -108,6 +108,9 @@
       ]
     },
     {
+      "type": "interact"
+    },
+    {
       "type": "ending",
       "text": "Chúc cậu một ngày thật rực rỡ và ấm áp. Lúc nào rảnh nhớ khao / hẹn nhau một bữa nha!"
     }

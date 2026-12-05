@@ -1124,6 +1124,11 @@
     },
     {
      "id": "holiday-sec-3",
+     "type": "interact",
+     "enabled": true
+    },
+    {
+     "id": "holiday-sec-4",
      "type": "ending",
      "enabled": true,
      "text": "",

@@ -3,6 +3,7 @@ import { findIcon } from "@/lib/icons";
 import { PRINT_CONFIG } from "@/lib/print-config";
 import { isScannableColor, quietZone } from "@/lib/render/qr";
 import { TEXT_DEFAULTS } from "@/lib/render/text";
+import { buildPreviewLetter } from "@/lib/preview-samples";
 import { MEMES } from "@/lib/stickers";
 import { collectUserImageUrls, letterPayloadSchema } from "@/lib/validation";
 import { FACE_IDS, TEMPLATE_TYPES } from "@/types/letter";
@@ -94,6 +95,22 @@ describe("thư viện mẫu (FR-21)", () => {
         expect(el.y + height + pad, el.id).toBeLessThanOrEqual(H - M);
         if (el.type === "qr_code") expect(isScannableColor(el.fill!), el.id).toBe(true);
         if (el.type === "svg_icon") expect(findIcon(el.iconId), el.iconId).toBeDefined();
+      }
+    },
+  );
+
+  it.each(TEMPLATE_LIBRARY.map((t) => t.id))(
+    "%s: bật khối tương tác nào thì trang web có phần để người nhận thấy khối đó",
+    (id) => {
+      for (const letter of [
+        createFromTemplate(id),
+        createReadyLetterFromTemplate(id),
+        buildPreviewLetter(id),
+      ]) {
+        const blocks = Object.values(letter.web_config.blocks);
+        expect(blocks.some((block) => block?.enabled)).toBe(true);
+        const sections = letter.web_config.sections ?? [];
+        expect(sections.some((s) => s.type === "interact" && s.enabled)).toBe(true);
       }
     },
   );
