@@ -40,6 +40,20 @@ describe("/auth/callback", () => {
     expect(await call("")).toBe("https://site.test/dang-nhap?loi=lien-ket");
   });
 
+  it("hủy hoặc lỗi vẫn giữ next nội bộ để đăng nhập cách khác về đúng chỗ", async () => {
+    const next = encodeURIComponent("/editor?template=confession&tiep-tuc=1");
+    expect(await call(`?error=access_denied&next=${next}`)).toBe(
+      `https://site.test/dang-nhap?loi=huy-google&next=${next}`,
+    );
+    exchange.mockResolvedValueOnce({ error: { message: "invalid" } });
+    expect(await call(`?code=sai&next=${next}`)).toBe(
+      `https://site.test/dang-nhap?loi=lien-ket&next=${next}`,
+    );
+    expect(await call("?error=access_denied&next=%2F%2Fevil.com")).toBe(
+      "https://site.test/dang-nhap?loi=huy-google",
+    );
+  });
+
   it("hủy đăng nhập Google (access_denied): trả về thông báo hủy rõ ràng", async () => {
     expect(await call("?error=access_denied")).toBe("https://site.test/dang-nhap?loi=huy-google");
     expect(exchange).not.toHaveBeenCalled();

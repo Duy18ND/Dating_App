@@ -67,6 +67,27 @@ export function saveLocalDraft(
   }
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * Bản nháp được phép còn dở: khối tương tác đang bật nhưng chưa điền đủ, link bản đồ đang gõ.
+ * Trả bản chỉ dùng để kiểm tra, đã nới đúng các luật "phải điền đủ" đó (vẫn kiểm khi xuất bản).
+ * Kiểu dữ liệu, giới hạn độ dài và mọi luật khác giữ nguyên.
+ */
+function relaxUnfinishedBlocks(doc: unknown): unknown {
+  if (!isRecord(doc) || !isRecord(doc.web_config) || !isRecord(doc.web_config.blocks)) return doc;
+  const blocks = Object.fromEntries(
+    Object.entries(doc.web_config.blocks).map(([name, block]) => {
+      if (!isRecord(block) || typeof block.enabled !== "boolean") return [name, block];
+      const typingMapsUrl =
+        name === "rsvp" && typeof block.mapsUrl === "string" && block.mapsUrl.length <= 500;
+      return [name, { ...block, enabled: false, ...(typingMapsUrl && { mapsUrl: "" }) }];
+    }),
+  );
+  return { ...doc, web_config: { ...doc.web_config, blocks } };
+}
+
 /** Đọc và kiểm tra tính hợp lệ bản nháp cục bộ. Bản hỏng hoặc quá hạn sẽ tự được dọn. */
 export function loadLocalDraft(
   scope: DraftScope,
@@ -112,10 +133,10 @@ export function loadLocalDraft(
     return removeInvalid();
   }
 
-  const check = letterPayloadSchema.safeParse(doc);
-  if (!check.success) return removeInvalid();
+  if (!letterPayloadSchema.safeParse(relaxUnfinishedBlocks(doc)).success) return removeInvalid();
 
-  return { doc: check.data as LetterPayload, savedAt };
+  // Trả nguyên bản đã lưu, không phải bản đã nới để kiểm tra.
+  return { doc: doc as LetterPayload, savedAt };
 }
 
 export function clearLocalDraft(scope: DraftScope, storage?: StorageLike): void {

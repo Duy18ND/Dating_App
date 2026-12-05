@@ -77,6 +77,36 @@ describe("local-draft (auto-save bản nháp cục bộ)", () => {
     expect(storage.data.has(key)).toBe(false);
   });
 
+  it("giữ bản nháp đang điền dở khối tương tác, trả đúng nội dung đã lưu", () => {
+    const storage = memoryStorage();
+    const doc = createFromTemplate("wedding");
+    doc.web_config.blocks = {
+      acceptButton: { enabled: true, question: "", yesText: "", noText: "", dodgeNo: false },
+      rsvp: { enabled: true, eventDate: "", locationName: "", mapsUrl: "https:/" },
+      poll: { enabled: true, question: "", options: ["", ""] },
+      reply: { enabled: true, prompt: "" },
+    };
+    saveLocalDraft(newScope, doc, { storage });
+    expect(loadLocalDraft(newScope, { storage })?.doc).toEqual(doc);
+  });
+
+  it("chỉ nới luật điền đủ: khối sai kiểu hoặc quá dài vẫn bị bỏ", () => {
+    const storage = memoryStorage();
+    const key = draftStorageKey(newScope);
+    const base = createFromTemplate("wedding");
+    const broken = [
+      { rsvp: { enabled: "yes", eventDate: "", locationName: "", mapsUrl: "" } },
+      { rsvp: { enabled: true, eventDate: "", locationName: "", mapsUrl: "x".repeat(501) } },
+      { reply: { enabled: true, prompt: "x".repeat(201) } },
+      { la: { enabled: true } },
+    ];
+    for (const blocks of broken) {
+      const doc = { ...base, web_config: { ...base.web_config, blocks } };
+      storage.setItem(key, JSON.stringify({ v: 1, savedAt: Date.now(), doc }));
+      expect(loadLocalDraft(newScope, { storage }), Object.keys(blocks)[0]).toBeNull();
+    }
+  });
+
   it("không văng lỗi khi storage ném ngoại lệ (chế độ ẩn danh / đầy bộ nhớ)", () => {
     const broken: StorageLike = {
       getItem: () => {

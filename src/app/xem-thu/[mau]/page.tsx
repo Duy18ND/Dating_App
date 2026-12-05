@@ -37,7 +37,7 @@ async function Preview({ params, searchParams }: PageProps<"/xem-thu/[mau]">) {
   if (!id) notFound();
 
   const recipient = sanitizeRecipient(query.to);
-  const letter = buildPreviewLetter(id);
+  const letter = buildPreviewLetter(id, new Date());
   const type = findTemplate(id)!.type;
   // key: đổi mẫu thì làm mới phong cách đang chọn, không mang theo phong cách của mẫu trước.
   return <PreviewSandbox key={id} letter={letter} templateType={type} recipient={recipient} />;

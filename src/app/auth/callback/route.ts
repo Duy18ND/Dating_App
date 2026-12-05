@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { safeNext } from "@/lib/safe-redirect";
+import { AFTER_LOGIN, safeNext } from "@/lib/safe-redirect";
 import { supabasePublicConfig } from "@/lib/supabase/config";
 
 /**
@@ -15,11 +15,16 @@ import { supabasePublicConfig } from "@/lib/supabase/config";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const next = safeNext(url.searchParams.get("next"));
-  if (url.searchParams.get("error") === "access_denied") {
-    return NextResponse.redirect(new URL("/dang-nhap?loi=huy-google", url.origin));
-  }
+  // Giữ chỗ quay lại (vd trình soạn đang dở) để đăng nhập cách khác vẫn về đúng nơi.
+  const backToLogin = (reason: "huy-google" | "lien-ket") => {
+    const login = new URL("/dang-nhap", url.origin);
+    login.searchParams.set("loi", reason);
+    if (next !== AFTER_LOGIN) login.searchParams.set("next", next);
+    return NextResponse.redirect(login);
+  };
+  if (url.searchParams.get("error") === "access_denied") return backToLogin("huy-google");
   const code = url.searchParams.get("code");
-  const fail = () => NextResponse.redirect(new URL("/dang-nhap?loi=lien-ket", url.origin));
+  const fail = () => backToLogin("lien-ket");
   if (!code) return fail();
 
   const store = await cookies();
