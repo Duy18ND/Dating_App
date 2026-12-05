@@ -26,7 +26,7 @@
 | sau v1.8 (theo code, 28–30/11) | Khung tự do (board) rồi gỡ khỏi trình soạn; bộ sáng tạo (12 khung ảnh, 12 nền giấy, phối màu 1 chạm, băng rôn, Photobooth, thẻ cào); khối Hồi âm; nhạc tự tải lên kèm cắt đoạn; cộng đồng trang chủ; slug 12 ký tự; giới hạn 5 thiệp đang hoạt động mỗi tài khoản; bỏ captcha Turnstile; sửa chữ và kéo thả trên điện thoại (bước đầu). |
 | **v2.0** | Đặc tả lại theo code; thêm FR-17 (cộng đồng), FR-18 (soạn thiệp điện thoại), FR-19 (trình soạn web trực quan), FR-20 (hiệu ứng đợt 2), FR-21 (thư viện 12 mẫu). |
 | cập nhật 01/12/2026 | Hoàn thiện 12 mẫu + hiệu ứng đợt 2; duyệt đánh giá & giới hạn lượt truy cập trang chủ; nâng cấp nút đăng nhập Google (`AuthForm.tsx`); tự động lưu bản nháp cục bộ (`localStorage`); gỡ bỏ hẳn tính năng Donate QR; dọn tài liệu dư thừa. |
-| cập nhật 05/12/2026 | Trình soạn mở cho khách dùng thử, chỉ đăng nhập khi xuất bản; gợi ý 4 bước; thẻ đánh giá nhanh sau xuất bản; thêm 3 mẫu Noel & Tết (tổng 15). Sửa lỗi: giữ nháp đang điền dở, dời ngày mẫu đã qua, cảnh báo chữ mẫu trước khi xuất bản, giữ `next` khi đăng nhập hỏng, ảnh QR xem trước (`H6`), mẫu `holiday` thiếu phần tương tác (`T-84`). |
+| cập nhật 05/12/2026 | Trình soạn mở cho khách dùng thử, chỉ đăng nhập khi xuất bản; gợi ý 4 bước; thẻ đánh giá nhanh sau xuất bản; thêm 3 mẫu Noel & Tết (tổng 15). Sửa lỗi: giữ nháp đang điền dở, dời ngày mẫu đã qua, cảnh báo chữ mẫu trước khi xuất bản, giữ `next` khi đăng nhập hỏng, ảnh QR xem trước (`H6`), mẫu `holiday` thiếu phần tương tác (`T-84`), trang xem thử còn chữ trong ngoặc (`T-85`). |
 
 ## 1. Tổng quan & phạm vi
 
@@ -93,7 +93,7 @@ Cả bộ in trên **đúng 1 tờ A4 dọc, hai mặt** (PDF 2 trang, in đảo
 | Mời ăn / Hẹn hò (`dinner`) | Poll, Đồng ý (né nút), Hồi âm | doodle |
 | Sinh nhật / Giáng sinh (`holiday`) | Đồng ý, Hồi âm | pastel |
 
-Phần web mặc định lấy từ `src/lib/web-defaults.json`. Trong trình soạn, 4 mẫu mặc định được điền sẵn nội dung tự nhiên (không có `[...]`) cho Mở đầu, Lời kết và tùy mẫu thêm Lời bày tỏ, Điều mình thích, Con số; mẫu khác dùng đúng các phần khai trong thư viện. Trang `/xem-thu/[mau]` dùng bản có đủ nội dung mẫu.
+Phần web mặc định lấy từ `src/lib/web-defaults.json`. Trong trình soạn, 4 mẫu mặc định được điền sẵn nội dung tự nhiên (không có `[...]`) cho Mở đầu, Lời kết và tùy mẫu thêm Lời bày tỏ, Điều mình thích, Con số; mẫu khác dùng đúng các phần khai trong thư viện. Trang `/xem-thu/[mau]` dùng bản có đủ nội dung mẫu, viết thành câu hoàn chỉnh và không còn chữ giữ chỗ trên trang web lẫn khối tương tác (`T-85`, có test cho cả thư viện).
 
 **Ngày mẫu** (`src/lib/sample-dates.ts`) được dời khi dựng thư mới, ảnh mẫu và bản xem thử: mời ăn giữ ngày mẫu nếu còn >= 2 ngày, không thì lấy thứ Bảy đầu tiên sau 3 ngày; mời cưới giữ 10/01/2027 nếu còn >= 14 ngày, không thì lấy Chủ nhật đầu tiên sau 60 ngày (đổi cùng lúc đếm ngược, RSVP, chữ in); Tết đếm tới mùng 1 kế tiếp theo giờ Việt Nam (bảng đến 2035).
 
@@ -401,7 +401,7 @@ export const PRINT_CONFIG = {
 Mở rộng cho FR-19: thêm tin nhắn iframe → trình soạn `{ source: 'pls-preview', type: 'select', sectionId }` trong `preview-bridge.ts`; không thêm API.
 
 ## 6. Lộ trình & quy tắc làm việc
-- Chặng 1–4 và bộ FR-18 → FR-21 đều đã code xong (348 unit tests pass, `eslint`, `typecheck`, `next build` pass). Các lỗi đã ghi (`B11`, `H6`, `T-84`) đều đã sửa. Phần còn lại gồm: chạy các Gate kiểm thử vật lý / máy thật của Chủ dự án (`T-49`, `T-23A`, `T-56`, `T-61`, `T-73`, `T-23B`), gắn Google OAuth Client ID/Secret trên Supabase, và chạy cron/deploy (`T-76`, `T-25`).
+- Chặng 1–4 và bộ FR-18 → FR-21 đều đã code xong (363 unit tests pass, `eslint`, `typecheck`, `next build` pass). Các lỗi đã ghi (`B11`, `H6`, `T-84`, `T-85`) đều đã sửa. Phần còn lại gồm: chạy các Gate kiểm thử vật lý / máy thật của Chủ dự án (`T-49`, `T-23A`, `T-56`, `T-61`, `T-73`, `T-23B`), gắn Google OAuth Client ID/Secret trên Supabase, và chạy cron/deploy (`T-76`, `T-25`).
 - Quy tắc bắt buộc: (1) PDF thiệp = ảnh chụp Stage `pixelRatio: 2`, đã ẩn Transformer và khung lề; chữ phong bì cũng là ảnh; không `pdf.text()`; (2) chỉ lưu tọa độ logic `1760 x 1240`, kích thước in chỉ từ `PRINT_CONFIG`; (3) miễn phí hoàn toàn (đã bỏ Donate QR); (4) commit sau mỗi task.
 
 ## 7. Cần chủ dự án chốt & trạng thái thực tế

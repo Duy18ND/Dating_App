@@ -4,7 +4,7 @@
 
 [Live Demo](https://dating-app.duy18namdinh.workers.dev) | [SRS (v2.0)](docs/SRS.md) | [Task Backlog (Excel)](docs/Base_Task_Backlog_Phygital_Letter.xlsx)
 
-> **Summary (EN):** Thư Nhỏ (Phygital Letter Studio) is a personal web application for designing a printable two-sided A4 mini card and C7 envelope kit linked to an interactive QR-triggered web letter. It is built with Next.js App Router, React-Konva, jsPDF, Supabase, and Cloudflare Workers, following a documented SRS-to-backlog workflow with AI-assisted development. The project includes automated CI checks (ESLint, TypeScript, 348 Vitest tests including PGlite SQL migration tests) and daily scheduled cleanup for expired letters and orphaned storage files.
+> **Summary (EN):** Thư Nhỏ (Phygital Letter Studio) is a personal web application for designing a printable two-sided A4 mini card and C7 envelope kit linked to an interactive QR-triggered web letter. It is built with Next.js App Router, React-Konva, jsPDF, Supabase, and Cloudflare Workers, following a documented SRS-to-backlog workflow with AI-assisted development. The project includes automated CI checks (ESLint, TypeScript, 363 Vitest tests including PGlite SQL migration tests) and daily scheduled cleanup for expired letters and orphaned storage files.
 
 ## Demo
 
@@ -72,7 +72,7 @@ flowchart LR
 
 Dự án cá nhân phát triển có sự hỗ trợ của AI theo 6 bước có vết kiểm chứng trong repo:
 1. **SRS:** Đặc tả yêu cầu theo phiên bản v1.1 đến v2.0 (`FR-01` -> `FR-21`, bảng quyết định `C-01` -> `C-12`) tại `docs/SRS.md`.
-2. **Chia task:** Tách thành 49 task theo chặng và mức ưu tiên kèm tiêu chí nghiệm thu trong `docs/Base_Task_Backlog_Phygital_Letter.xlsx`.
+2. **Chia task:** Tách thành 50 task theo chặng và mức ưu tiên kèm tiêu chí nghiệm thu trong `docs/Base_Task_Backlog_Phygital_Letter.xlsx`.
 3. **Giao việc cho AI:** Phân công từng task theo phạm vi (`Opus`, `Sonnet`, `Gemini`, `Project Owner`) và đối chiếu theo mã commit.
 4. **Review:** Thực hiện cross-review và kiểm tra bảo mật theo backlog (`T-48`, `T-41`, `T-36`) cùng ghi nhận lỗi QA (`B11`, `H6`).
 5. **Test:** Chạy ESLint, TypeScript, 39 file Vitest (gồm test SQL migration trên PGlite) và `next build` tự động qua `.github/workflows/ci.yml`.
@@ -80,7 +80,7 @@ Dự án cá nhân phát triển có sự hỗ trợ của AI theo 6 bước có
 
 ## Quản lý task
 
-Tổng hợp từ sheet `Backlog` trong `docs/Base_Task_Backlog_Phygital_Letter.xlsx` (49 task: **34 Xong**, **5 Chờ QA máy thật**, **1 Đang làm**, **7 Chưa làm**, **2 Bỏ**):
+Tổng hợp từ sheet `Backlog` trong `docs/Base_Task_Backlog_Phygital_Letter.xlsx` (50 task: **35 Xong**, **5 Chờ QA máy thật**, **1 Đang làm**, **7 Chưa làm**, **2 Bỏ**):
 
 | Nhóm việc | Số task | Hoàn thành | Đang làm |
 |---|---:|---:|---:|
@@ -91,7 +91,7 @@ Tổng hợp từ sheet `Backlog` trong `docs/Base_Task_Backlog_Phygital_Letter.
 | 5D — P2: Thư viện 12 mẫu (FR-21) | 5 | 4 | 0 |
 | 5E — P1: Đồng bộ code và quyết định SRS §7 | 5 | 3 | 1 |
 | 5F — Cải thiện Auth & UX (01/12/2026) | 3 | 3 | 0 |
-| 5G — Dùng thử không đăng nhập & sửa lỗi (05/12/2026) | 3 | 3 | 0 |
+| 5G — Dùng thử không đăng nhập & sửa lỗi (05/12/2026) | 4 | 4 | 0 |
 
 **Task tiêu biểu:** `T-29` (PDF 1 tờ A4 hai mặt, Xong) · `T-38` (Auth & phân quyền `/api/me/*`, Xong) · `T-57` (Cầu nối bấm chọn xem trước web, Xong) · `T-67` (Tải lười hiệu ứng `/l/[slug]`, Xong) · `T-79` (Google OAuth UX & lưu nháp `localStorage`, Xong) · `T-55` (Bảng thuộc tính mobile không che phần tử đang chọn, Xong) · `T-76` (Lên lịch & kiểm thử cron dọn dữ liệu, Đang làm) · `T-81` (Sửa lỗi QA `B11` & `H6`, Xong) · `T-83` (Giữ nháp đang dở, dời ngày mẫu, cảnh báo chữ mẫu, giữ `next`, Xong).
 
@@ -118,7 +118,7 @@ npm run dev
 
 ## Kiểm thử và deploy
 
-- **Kiểm thử cục bộ:** `npm run lint`, `npm run typecheck`, `npm test` (39 file test / 348 test case Vitest, chạy qua `scripts/test.mjs`), `npm run build`.
+- **Kiểm thử cục bộ:** `npm run lint`, `npm run typecheck`, `npm test` (39 file test / 363 test case Vitest, chạy qua `scripts/test.mjs`), `npm run build`.
 - **CI/CD (GitHub Actions):** `ci.yml` chạy đủ 4 bước kiểm tra khi push/PR; `supabase-migrations.yml` tự đẩy SQL khi đổi `supabase/migrations/**`; `cleanup.yml` gọi `/api/cron/cleanup` lúc `02:00` giờ Việt Nam hằng ngày.
 - **Deploy production:** Build và đẩy lên Cloudflare Workers qua `npm run cf:deploy` (cấu hình tại `wrangler.jsonc` và `open-next.config.ts`).
 

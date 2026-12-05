@@ -3,6 +3,7 @@ import { findIcon } from "@/lib/icons";
 import { PRINT_CONFIG } from "@/lib/print-config";
 import { isScannableColor, quietZone } from "@/lib/render/qr";
 import { TEXT_DEFAULTS } from "@/lib/render/text";
+import { findPlaceholders } from "@/lib/placeholders";
 import { buildPreviewLetter } from "@/lib/preview-samples";
 import { MEMES } from "@/lib/stickers";
 import { collectUserImageUrls, letterPayloadSchema } from "@/lib/validation";
@@ -112,6 +113,17 @@ describe("thư viện mẫu (FR-21)", () => {
         const sections = letter.web_config.sections ?? [];
         expect(sections.some((s) => s.type === "interact" && s.enabled)).toBe(true);
       }
+    },
+  );
+
+  it.each(TEMPLATE_LIBRARY.map((t) => t.id))(
+    "xem thử %s: trang công khai không còn chữ giữ chỗ",
+    (id) => {
+      // Trang xem thử chỉ hiện trang web và khối tương tác, không hiện mặt thiệp.
+      const web = findPlaceholders(buildPreviewLetter(id)).filter(
+        (hit) => hit.area === "Trang web" || hit.area === "Câu hỏi & Tương tác",
+      );
+      expect(web).toEqual([]);
     },
   );
 

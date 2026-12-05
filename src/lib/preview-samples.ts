@@ -30,6 +30,9 @@ export function buildPreviewLetter(id: string, now?: Date): PublicLetter {
   const template = findTemplate(id)!;
   const type = template.type;
   const payload = createFromTemplate(template.id);
+  // Trong trình soạn giữ chỗ trống để người tạo điền; trang xem thử cần một câu hoàn chỉnh.
+  const rsvp = payload.web_config.blocks.rsvp;
+  if (rsvp) rsvp.locationName = rsvp.locationName.replace("Trung tâm Tiệc cưới (Tên địa điểm)", "Sảnh tiệc Hoa Mai");
   const letter: PublicLetter = {
     ...payload,
     slug: `xemthu-${template.id}`,
