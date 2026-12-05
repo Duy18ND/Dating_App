@@ -3,6 +3,7 @@
 import {
   Check,
   ChevronDown,
+  CircleHelp,
   Image as ImageIcon,
   LayoutTemplate,
   Palette,
@@ -32,6 +33,7 @@ import { cn } from "@/lib/utils";
 import type { ElementType, FaceId } from "@/types/letter";
 import { BackgroundPanel } from "./BackgroundPanel";
 import { EditorCanvas } from "./EditorCanvas";
+import { EditorGuide, readGuideDismissed, writeGuideDismissed, type GuideStep } from "./EditorGuide";
 import { ElementToolbar } from "./ElementToolbar";
 import { EnvelopePanel } from "./EnvelopePanel";
 import { HandwritingPanel } from "./HandwritingPanel";
@@ -173,7 +175,7 @@ const DRAFT_DEBOUNCE_MS = 800;
  * Tự động lưu bản nháp vào localStorage khi người dùng chỉnh sửa (tránh mất thiệp khi F5
  * hoặc chuyển qua trang đăng nhập Google), và xóa bản nháp khi đã Xuất bản / Lưu thay đổi.
  */
-function useLocalDraft(scope: DraftScope) {
+function useLocalDraft(scope: DraftScope, autoResume: boolean) {
   const doc = useEditorStore((s) => s.doc);
   const savedDoc = useEditorStore((s) => s.savedDoc);
   const published = useEditorStore((s) => s.published);
@@ -184,6 +186,7 @@ function useLocalDraft(scope: DraftScope) {
   const wasDirtyRef = useRef(false);
   const [loadedDraft, setLoadedDraft] = useState<{ key: string; draft: StoredDraft | null }>();
   const [draftSavedAt, setDraftSavedAt] = useState<number | null>(null);
+  const [resumedNotice, setResumedNotice] = useState(false);
 
   const pendingDraft = !dirty && loadedDraft?.key === scopeKey ? loadedDraft.draft : null;
 
@@ -200,13 +203,28 @@ function useLocalDraft(scope: DraftScope) {
       }
       const found = loadLocalDraft(scope);
       const differs = found && JSON.stringify(found.doc) !== JSON.stringify(state.doc);
+      if (autoResume && found) {
+        if (differs) {
+          state.commit(() => found.doc);
+          setDraftSavedAt(found.savedAt);
+          setResumedNotice(true);
+        }
+        setLoadedDraft({ key: scopeKey, draft: null });
+        // Dọn tham số ?tiep-tuc=1 sau khi đã khôi phục để F5 sau này không tự bật lại.
+        const url = new URL(window.location.href);
+        if (url.searchParams.has("tiep-tuc")) {
+          url.searchParams.delete("tiep-tuc");
+          window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+        }
+        return;
+      }
       setLoadedDraft({ key: scopeKey, draft: differs ? found : null });
     });
     return () => {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ kiểm tra lại khi đổi khóa scope
-  }, [scopeKey]);
+  }, [scopeKey, autoResume]);
 
   // Tự lưu (debounce 800ms + flush ngay khi ẩn tab/đóng trang) và dọn nháp khi đã lưu lên server.
   useEffect(() => {
@@ -217,7 +235,10 @@ function useLocalDraft(scope: DraftScope) {
         clearLocalDraft(initialScopeRef.current);
         clearLocalDraft(activeScope);
         wasDirtyRef.current = false;
-        Promise.resolve().then(() => setDraftSavedAt(null));
+        Promise.resolve().then(() => {
+          setDraftSavedAt(null);
+          setResumedNotice(false);
+        });
       }
       return;
     }
@@ -261,7 +282,15 @@ function useLocalDraft(scope: DraftScope) {
     setLoadedDraft({ key: scopeKey, draft: null });
   }
 
-  return { dirty, pendingDraft, draftSavedAt, restoreDraft, dismissDraft };
+  return {
+    dirty,
+    pendingDraft,
+    draftSavedAt,
+    resumedNotice,
+    dismissResumedNotice: () => setResumedNotice(false),
+    restoreDraft,
+    dismissDraft,
+  };
 }
 
 function HistoryButtons() {
@@ -362,7 +391,13 @@ function PrintViewSwitch({
 
 const DEFAULT_DRAFT_SCOPE: DraftScope = { kind: "new", template: "confession" };
 
-export function EditorShell({ draftScope = DEFAULT_DRAFT_SCOPE }: { draftScope?: DraftScope }) {
+export function EditorShell({
+  draftScope = DEFAULT_DRAFT_SCOPE,
+  autoResume = false,
+}: {
+  draftScope?: DraftScope;
+  autoResume?: boolean;
+}) {
   const desktop = useDesktop();
   const [mode, setMode] = useState<Mode>("print");
   const [extraView, setExtraView] = useState<"envelope" | "kit" | null>(null);
@@ -370,14 +405,24 @@ export function EditorShell({ draftScope = DEFAULT_DRAFT_SCOPE }: { draftScope?:
   const printView: PrintView = extraView ?? face;
   const [tab, setTab] = useState<TabId>("template");
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(() => !readGuideDismissed());
   const boardId = useEditorStore((s) => s.boardId);
+  const published = useEditorStore((s) => s.published);
   const title = useEditorStore((s) => s.doc.title);
   const selectedType = useEditorStore(
     (s) => currentElements(s).find((el) => el.id === s.selectedId)?.type,
   );
   useShortcuts();
   useLeaveWarning();
-  const { dirty, pendingDraft, draftSavedAt, restoreDraft, dismissDraft } = useLocalDraft(draftScope);
+  const {
+    dirty,
+    pendingDraft,
+    draftSavedAt,
+    resumedNotice,
+    dismissResumedNotice,
+    restoreDraft,
+    dismissDraft,
+  } = useLocalDraft(draftScope, autoResume);
 
   // Chọn phần tử trên canvas thì chuyển sang tab thuộc tính tương ứng.
   const [lastSelectedType, setLastSelectedType] = useState(selectedType);
@@ -431,6 +476,13 @@ export function EditorShell({ draftScope = DEFAULT_DRAFT_SCOPE }: { draftScope?:
   const printing = mode === "print" && !designing;
   const onCard = designing || (printing && extraView === null);
   const showPanel = onCard && (desktop || sheetOpen);
+  const guideStep: GuideStep =
+    mode === "web" ? "web" : extraView === "kit" || extraView === "envelope" ? "kit" : "card";
+
+  function toggleGuide(next: boolean) {
+    setGuideOpen(next);
+    writeGuideDismissed(!next);
+  }
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
@@ -463,10 +515,41 @@ export function EditorShell({ draftScope = DEFAULT_DRAFT_SCOPE }: { draftScope?:
               Đã lưu nháp
             </span>
           )}
+          <Button
+            type="button"
+            variant={guideOpen ? "secondary" : "ghost"}
+            size="icon"
+            aria-label="Gợi ý cách làm thiệp"
+            title="Gợi ý cách làm thiệp"
+            aria-pressed={guideOpen}
+            onClick={() => toggleGuide(!guideOpen)}
+          >
+            <CircleHelp />
+          </Button>
           <HistoryButtons />
-          <PublishDialog />
+          <PublishDialog draftScope={draftScope} />
         </div>
       </header>
+
+      {resumedNotice && (
+        <div
+          role="status"
+          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-accent px-3 py-1.5 text-xs sm:text-sm"
+        >
+          <p className="text-foreground">
+            Đã khôi phục bản nháp của bạn — bấm <strong>Xuất bản</strong> để lưu và nhận link gửi người nhận.
+          </p>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-xs"
+            onClick={dismissResumedNotice}
+          >
+            Đã hiểu
+          </Button>
+        </div>
+      )}
 
       {pendingDraft && (
         <div
@@ -511,6 +594,24 @@ export function EditorShell({ draftScope = DEFAULT_DRAFT_SCOPE }: { draftScope?:
         </div>
       ) : (
         <ModeSwitch mode={mode} onChange={changeMode} />
+      )}
+
+      {!designing && guideOpen && (
+        <EditorGuide
+          desktop={desktop}
+          activeStep={guideStep}
+          published={Boolean(published)}
+          onGoCard={() => {
+            setMode("print");
+            changeView("front");
+          }}
+          onGoWeb={() => changeMode("web")}
+          onGoKit={() => {
+            setMode("print");
+            changeView("kit");
+          }}
+          onDismiss={() => toggleGuide(false)}
+        />
       )}
 
       {/* Giữ nguyên tab Trang web khi vào màn thiết kế khung, để quay lại đúng chỗ. */}

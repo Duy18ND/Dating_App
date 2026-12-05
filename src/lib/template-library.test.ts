@@ -9,8 +9,11 @@ import { FACE_IDS, TEMPLATE_TYPES } from "@/types/letter";
 import baseline from "./__fixtures__/templates-v1.json";
 import {
   createFromTemplate,
+  createReadyLetterFromTemplate,
   filterTemplates,
+  filterTemplatesByTopic,
   findTemplate,
+  groupedTemplates,
   TEMPLATE_LIBRARY,
   TEMPLATES,
   templatesFor,
@@ -38,11 +41,15 @@ describe("thư viện mẫu (FR-21)", () => {
     }
   });
 
-  it("đợt đầu có 3 mẫu mỗi dịp; lọc theo dịp, mẫu mặc định đứng đầu", () => {
-    expect(filterTemplates("all")).toHaveLength(12);
+  it("thư viện có 15 mẫu (gồm 4 mẫu Noel & Tết); lọc theo dịp, mẫu mặc định đứng đầu", () => {
+    expect(filterTemplates("all")).toHaveLength(15);
+    expect(filterTemplatesByTopic("seasonal")).toHaveLength(4);
+    const groups = groupedTemplates();
+    expect(groups[0].id).toBe("seasonal");
+    expect(groups.reduce((sum, g) => sum + g.templates.length, 0)).toBe(TEMPLATE_LIBRARY.length);
     for (const type of TEMPLATE_TYPES) {
       const list = filterTemplates(type);
-      expect(list).toHaveLength(3);
+      expect(list.length).toBeGreaterThanOrEqual(3);
       expect(list.every((t) => t.type === type)).toBe(true);
       expect(list[0].id).toBe(type);
     }
@@ -88,6 +95,34 @@ describe("thư viện mẫu (FR-21)", () => {
         if (el.type === "qr_code") expect(isScannableColor(el.fill!), el.id).toBe(true);
         if (el.type === "svg_icon") expect(findIcon(el.iconId), el.iconId).toBeDefined();
       }
+    },
+  );
+
+  it.each(TEMPLATE_LIBRARY.map((t) => t.id))(
+    "createReadyLetterFromTemplate %s: điền sẵn nội dung trang web hoàn chỉnh, hợp lệ, không có ngoặc vuông [...]",
+    (id) => {
+      const payload = createReadyLetterFromTemplate(id);
+      expect(letterPayloadSchema.safeParse(payload).error?.issues).toBeUndefined();
+      const sections = payload.web_config.sections ?? [];
+      const hero = sections.find((s) => s.type === "hero");
+      const ending = sections.find((s) => s.type === "ending");
+      expect(hero?.enabled).toBe(true);
+      expect(hero?.type === "hero" && hero.lead.trim().length > 10).toBe(true);
+      expect(ending?.enabled).toBe(true);
+      expect(ending?.type === "ending" && ending.text.trim().length > 10).toBe(true);
+      // Nội dung chữ bật sẵn không chứa ngoặc vuông mẫu [...]
+      const texts = sections
+        .filter((s) => s.enabled)
+        .flatMap((s) =>
+          Object.values(s).flatMap((v) =>
+            typeof v === "string"
+              ? [v]
+              : Array.isArray(v)
+                ? v.filter((item): item is string => typeof item === "string")
+                : [],
+          ),
+        );
+      for (const text of texts) expect(text).not.toMatch(/\[[^\]]+\]/);
     },
   );
 });

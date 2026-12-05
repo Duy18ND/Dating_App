@@ -4,7 +4,7 @@ import { Music, Pause, Play, Scissors, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AUDIO_MOODS, AUDIO_TRACKS, resolveAudioUrl } from "@/lib/audio-tracks";
-import { uploadAudio } from "@/lib/client/api";
+import { AuthRequiredError, uploadAudio } from "@/lib/client/api";
 import {
   decodeAudioFile,
   estimateTrimBytes,
@@ -332,7 +332,13 @@ export function AudioPanel() {
       });
       setSource("custom");
     } catch (cause) {
-      setUploadError(cause instanceof Error ? cause.message : "Tải nhạc lên thất bại");
+      setUploadError(
+        cause instanceof AuthRequiredError
+          ? "Đăng nhập (bấm Xuất bản) để tải nhạc riêng lên; 8 bản nhạc có sẵn vẫn dùng tự do."
+          : cause instanceof Error
+            ? cause.message
+            : "Tải nhạc lên thất bại",
+      );
     } finally {
       setUploading(false);
     }
@@ -355,7 +361,13 @@ export function AudioPanel() {
       setTrimmer(null);
       setSource("custom");
     } catch (cause) {
-      setUploadError(cause instanceof Error ? cause.message : "Cắt và tải nhạc thất bại");
+      setUploadError(
+        cause instanceof AuthRequiredError
+          ? "Đăng nhập (bấm Xuất bản) để tải nhạc riêng lên; 8 bản nhạc có sẵn vẫn dùng tự do."
+          : cause instanceof Error
+            ? cause.message
+            : "Cắt và tải nhạc thất bại",
+      );
     } finally {
       setUploading(false);
     }

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { safeNext } from "@/lib/safe-redirect";
 import { createFromTemplate } from "@/lib/templates";
 import {
   clearLocalDraft,
   DRAFT_TTL_MS,
   draftStorageKey,
+  editorReturnPath,
   formatDraftTime,
   loadLocalDraft,
   saveLocalDraft,
@@ -99,6 +101,15 @@ describe("local-draft (auto-save bản nháp cục bộ)", () => {
     expect(storage.data.has(draftStorageKey(editScope))).toBe(true);
     clearLocalDraft(editScope, storage);
     expect(storage.data.has(draftStorageKey(editScope))).toBe(false);
+  });
+
+  it("tạo đường dẫn quay lại trình soạn kèm cờ tiep-tuc=1 và qua kiểm tra safeNext", () => {
+    const newPath = editorReturnPath(newScope);
+    const editPath = editorReturnPath(editScope);
+    expect(newPath).toBe("/editor?template=confession&tiep-tuc=1");
+    expect(editPath).toBe("/editor?id=abc-123&tiep-tuc=1");
+    expect(safeNext(newPath)).toBe(newPath);
+    expect(safeNext(editPath)).toBe(editPath);
   });
 
   it("định dạng thời gian lưu nháp dễ đọc bằng tiếng Việt", () => {

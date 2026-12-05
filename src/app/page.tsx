@@ -16,7 +16,7 @@ const STEPS = [
   {
     icon: Palette,
     title: "Thiết kế",
-    body: "Đăng nhập, chọn mẫu, trang trí thiệp và trang web, thêm nhạc nền. Người nhận không cần tài khoản.",
+    body: "Chọn mẫu, trang trí thiệp và trang web, thêm nhạc nền hoàn toàn tự do — chỉ đăng nhập khi xuất bản.",
   },
   {
     icon: Scissors,
@@ -71,6 +71,9 @@ export default function Home() {
 
         <section id="mau-thu" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-8">
           <h2 className="text-2xl font-semibold">Chọn một mẫu thiệp</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Đã có sẵn nội dung và hiệu ứng hoàn chỉnh — bấm <strong>Dùng mẫu</strong> để sửa thử ngay không cần đăng nhập, hoặc <strong>Xem thử</strong> trước.
+          </p>
           <TemplateGallery />
         </section>
 

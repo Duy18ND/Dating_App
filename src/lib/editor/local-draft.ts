@@ -41,6 +41,13 @@ export function draftStorageKey(scope: DraftScope): string {
     : `${PREFIX}:new:${scope.template}`;
 }
 
+/** Đường dẫn quay lại đúng trình soạn kèm cờ tự khôi phục bản nháp sau khi đăng nhập. */
+export function editorReturnPath(scope: DraftScope): string {
+  return scope.kind === "edit"
+    ? `/editor?id=${encodeURIComponent(scope.id)}&tiep-tuc=1`
+    : `/editor?template=${encodeURIComponent(scope.template)}&tiep-tuc=1`;
+}
+
 /** Lưu bản nháp cục bộ. Trả mốc thời gian đã lưu, hoặc null nếu trình duyệt chặn / đầy bộ nhớ. */
 export function saveLocalDraft(
   scope: DraftScope,

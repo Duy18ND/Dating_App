@@ -10,7 +10,7 @@ import {
   type FaceDraft,
 } from "@/lib/template-parts";
 import { TEMPLATE_VARIANTS } from "@/lib/template-variants";
-import { defaultWebSections } from "@/lib/web-defaults";
+import { defaultWebSections, readyWebSections } from "@/lib/web-defaults";
 import { defaultWebStyle } from "@/lib/web-styles";
 import type {
   CanvasElement,
@@ -366,6 +366,71 @@ export const templatesFor = (type: TemplateType): Template[] =>
 export const filterTemplates = (occasion: TemplateType | "all"): Template[] =>
   (occasion === "all" ? TEMPLATE_TYPES : [occasion]).flatMap(templatesFor);
 
+export type TemplateTopic = TemplateType | "all" | "seasonal";
+
+const SEASONAL_IDS = new Set([
+  "holiday-noel",
+  "holiday-noel-snow",
+  "holiday-tet-red",
+  "holiday-tet-mai",
+]);
+
+export const isSeasonalTemplate = (template: Template): boolean => SEASONAL_IDS.has(template.id);
+
+/** Lọc thư viện mẫu theo chủ đề hiển thị (có thêm nhóm nổi bật Noel & Tết). */
+export function filterTemplatesByTopic(topic: TemplateTopic): Template[] {
+  if (topic === "seasonal") return TEMPLATE_LIBRARY.filter(isSeasonalTemplate);
+  return filterTemplates(topic);
+}
+
+export interface TemplateGroup {
+  id: string;
+  title: string;
+  subtitle: string;
+  badge?: string;
+  templates: Template[];
+}
+
+/** Sắp xếp toàn bộ thư viện thành các nhóm chủ đề ngăn nắp, ưu tiên Noel & Tết lên đầu. */
+export function groupedTemplates(): TemplateGroup[] {
+  const seasonal = TEMPLATE_LIBRARY.filter(isSeasonalTemplate);
+  const birthday = templatesFor("holiday").filter((t) => !isSeasonalTemplate(t));
+  return [
+    {
+      id: "seasonal",
+      title: "Mùa lễ hội · Noel & Tết",
+      subtitle:
+        "Mẫu thiết kế sẵn cho Giáng sinh và Tết Nguyên Đán — có hiệu ứng tuyết rơi, pháo hoa và thẻ cào lộc.",
+      badge: "Nổi bật mùa này",
+      templates: seasonal,
+    },
+    {
+      id: "confession",
+      title: "Tỏ tình & Kỷ niệm",
+      subtitle: "Gửi lời bày tỏ kèm nút Đồng ý, dòng kỷ niệm và nhạc nền lãng mạn.",
+      templates: templatesFor("confession"),
+    },
+    {
+      id: "wedding",
+      title: "Mời cưới & Đính hôn",
+      subtitle: "Thiệp mời mini kèm trang web RSVP xác nhận tham dự và đếm ngược ngày vui.",
+      templates: templatesFor("wedding"),
+    },
+    {
+      id: "dinner",
+      title: "Mời ăn & Hẹn hò",
+      subtitle: "Rủ đi ăn, cà phê hoặc hẹn cuối tuần kèm bình chọn món/địa điểm.",
+      templates: templatesFor("dinner"),
+    },
+    {
+      id: "birthday",
+      title: "Sinh nhật & Dịp đặc biệt",
+      subtitle: "Chúc mừng sinh nhật và các dịp kỷ niệm cùng bạn bè, người thân.",
+      templates: birthday,
+    },
+  ];
+}
+
 /** Tìm theo id mẫu; không có thì coi là tên dịp và trả mẫu mặc định của dịp đó. */
 export const findTemplate = (idOrType: string | null | undefined): Template | undefined =>
   TEMPLATE_LIBRARY.find((template) => template.id === idOrType) ??
@@ -414,4 +479,17 @@ export function createFromTemplate(idOrType: string): LetterPayload {
       sections: template.sections ?? defaultWebSections(type),
     },
   });
+}
+
+/**
+ * Tạo bản nháp hoàn chỉnh sẵn nội dung trang web (mở đầu, lời bày tỏ, tương tác, lời kết)
+ * khi người dùng chọn mẫu trong trình soạn, để có thể thử/xem trước trọn vẹn ngay lập tức.
+ */
+export function createReadyLetterFromTemplate(idOrType: string): LetterPayload {
+  const doc = createFromTemplate(idOrType);
+  const template = findTemplate(idOrType);
+  if (template && !template.sections) {
+    doc.web_config.sections = readyWebSections(template.type);
+  }
+  return doc;
 }

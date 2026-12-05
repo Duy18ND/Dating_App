@@ -5,7 +5,7 @@ import { useState } from "react";
 import { LazyThumbnail } from "@/components/templates/LazyThumbnail";
 import { OccasionFilter, type Occasion } from "@/components/templates/OccasionFilter";
 import { useEditorStore } from "@/lib/editor/store";
-import { createFromTemplate, filterTemplates } from "@/lib/templates";
+import { createReadyLetterFromTemplate, filterTemplatesByTopic } from "@/lib/templates";
 import { Section } from "./ui";
 
 function PrintSize() {
@@ -24,7 +24,7 @@ export function TemplatePanel() {
   const current = useEditorStore((s) => s.doc.template_type);
   const published = useEditorStore((s) => s.published);
   const [occasion, setOccasion] = useState<Occasion>(current);
-  const list = filterTemplates(occasion);
+  const list = filterTemplatesByTopic(occasion);
 
   if (published) {
     return (
@@ -43,7 +43,7 @@ export function TemplatePanel() {
     // Còn bước hoàn tác nghĩa là người dùng đã sửa gì đó trên bản đang soạn.
     const edited = useEditorStore.getState().past.length > 0;
     if (edited && !window.confirm("Đổi mẫu sẽ bỏ những gì bạn vừa sửa. Tiếp tục?")) return;
-    useEditorStore.getState().load(createFromTemplate(id));
+    useEditorStore.getState().load(createReadyLetterFromTemplate(id));
   }
 
   return (

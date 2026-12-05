@@ -41,6 +41,91 @@ const CLEAN_MESSAGE_TITLE: Record<TemplateType, string> = {
   holiday: "Lời chúc gửi cậu",
 };
 
+/** Nội dung mẫu hoàn chỉnh, tự nhiên (không có ngoặc vuông [...]) để khách mở là thấy lá thư đẹp ngay. */
+const READY_WEB_COPY: Record<
+  TemplateType,
+  {
+    hero: string;
+    messageTitle?: string;
+    messageBody?: string;
+    reasons?: string[];
+    counterLabel?: string;
+    ending: string;
+  }
+> = {
+  confession: {
+    hero: "Tờ giấy trong phong bì là phần riêng tư, còn trang nhỏ này giữ vài điều mình muốn nói với cậu.",
+    messageTitle: "Điều mình muốn nói với cậu",
+    messageBody:
+      "Mình không giỏi nói mấy lời hoa mỹ, nên mới làm chiếc thiệp nhỏ này kèm thêm một góc riêng trên web gửi cho cậu.\n\nCảm ơn cậu vì đã xuất hiện thật dịu dàng, biến những ngày bình thường nhất thành khoảng thời gian mình luôn mong chờ. Nếu cậu cũng có chút rung động giống mình, trả lời câu hỏi bên dưới nhé.",
+    reasons: [
+      "Cậu luôn lắng nghe mình kể đủ thứ chuyện nhỏ xíu trong ngày.",
+      "Ở cạnh cậu mình luôn thấy nhẹ nhàng và thoải mái là chính mình.",
+      "Cậu khiến những ngày bình thường nhất cũng thành ngày mình muốn nhớ.",
+    ],
+    ending:
+      "Dù cậu chọn thế nào, cảm ơn cậu đã đọc hết đến dòng này. Giữ tấm thiệp giấy lại làm kỷ niệm nha.",
+  },
+  wedding: {
+    hero: "Sau một chặng đường đủ dài để hiểu và thương nhau, tụi mình sắp bước sang chương mới và rất mong có bạn chung vui.",
+    counterLabel: "Đếm ngược tới ngày tiệc thành hôn của chúng mình",
+    ending: "Sự có mặt của bạn là món quà trọn vẹn nhất với hai đứa mình. Hẹn gặp bạn trong ngày vui nhé!",
+  },
+  dinner: {
+    hero: "Tuần này bận rộn đủ rồi, cho phép mình mời cậu một bữa thật ngon để nạp lại năng lượng nha.",
+    counterLabel: "Đếm ngược tới giờ lên đồ đi ăn tối",
+    ending: "Chốt món xong nhớ giữ bụng thật đói nha! Tới giờ mình qua đón.",
+  },
+  holiday: {
+    hero: "Có những lời chúc nhắn qua chat thấy hơi vội, nên mình làm tấm thiệp mini kèm một góc nhỏ trên web gửi riêng cho cậu.",
+    messageTitle: "Lời chúc gửi riêng cho cậu",
+    messageBody:
+      "Chúc cậu luôn khỏe mạnh, ngủ đủ giấc, ít phải bận lòng vì mấy chuyện không đáng và gặp toàn người tử tế quanh mình.\n\nCảm ơn cậu vì đã luôn đồng hành, chia sẻ từ những lúc vui hết nấc tới mấy hôm mệt cần người ngồi nghe. Hôm nay cứ gác hết việc lại và tận hưởng trọn vẹn ngày của mình nha!",
+    ending: "Chúc cậu một ngày thật rực rỡ và ấm áp. Lúc nào rảnh hẹn nhau một bữa nha!",
+  },
+};
+
+/**
+ * Bộ phần trang web hoàn chỉnh sẵn nội dung tự nhiên khi người dùng chọn mẫu trong trình soạn.
+ * Người dùng có thể xem trước / xuất bản ngay hoặc chạm trực tiếp từng phần để chỉnh theo ý mình.
+ */
+export function readyWebSections(type: TemplateType): WebSection[] {
+  const copy = READY_WEB_COPY[type];
+  const dates = DEFAULT_DATES[type];
+  return defaultWebSections(type, "editor").map((section): WebSection => {
+    switch (section.type) {
+      case "hero":
+        return { ...section, enabled: true, lead: copy.hero };
+      case "message":
+        return copy.messageBody
+          ? {
+              ...section,
+              enabled: true,
+              title: copy.messageTitle ?? section.title,
+              body: copy.messageBody,
+            }
+          : section;
+      case "reasons":
+        return copy.reasons
+          ? { ...section, enabled: true, items: [...copy.reasons] }
+          : section;
+      case "counter":
+        return copy.counterLabel
+          ? { ...section, enabled: true, date: dates.counter, label: copy.counterLabel }
+          : section;
+      case "ending":
+        return {
+          ...section,
+          enabled: true,
+          text: copy.ending,
+          signature: DEFAULT_SIGNATURES[type],
+        };
+      default:
+        return section;
+    }
+  });
+}
+
 /**
  * Nội dung trang web cuộn dọc mặc định cho 4 mẫu:
  * - `editor` (mặc định): gọn gàng, không nhồi text demo thừa có dấu `[...]`, chỉ bật sẵn các phần chính.

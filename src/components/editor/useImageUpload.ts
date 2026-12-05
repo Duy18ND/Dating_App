@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { uploadImage } from "@/lib/client/api";
+import { AuthRequiredError, uploadImage } from "@/lib/client/api";
 import { compressToWebp } from "@/lib/client/compress-image";
 import { useEditorStore } from "@/lib/editor/store";
 import { collectUserImageUrls, collectWebImageUrls, LIMITS } from "@/lib/validation";
@@ -37,7 +37,13 @@ export function useImageUpload(fixed?: "card" | "web") {
       const { blob, width, height } = await compressToWebp(file);
       onDone({ url: await uploadImage(blob), width, height });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Tải ảnh thất bại");
+      setError(
+        cause instanceof AuthRequiredError
+          ? "Đăng nhập (bấm Xuất bản) để tải ảnh riêng lên; chữ, mẫu, sticker và nền có sẵn vẫn dùng tự do."
+          : cause instanceof Error
+            ? cause.message
+            : "Tải ảnh thất bại",
+      );
     } finally {
       setBusy(false);
     }
@@ -78,6 +84,11 @@ export function useImageUpload(fixed?: "card" | "web") {
           const { blob, width, height } = await compressToWebp(picked[i]);
           uploaded.push({ url: await uploadImage(blob), width, height });
         } catch (cause) {
+          if (cause instanceof AuthRequiredError) {
+            firstError =
+              "Đăng nhập (bấm Xuất bản) để tải ảnh riêng lên; chữ, mẫu, sticker và nền có sẵn vẫn dùng tự do.";
+            break;
+          }
           if (!firstError) {
             firstError = cause instanceof Error ? cause.message : "Một số ảnh tải lên thất bại";
           }

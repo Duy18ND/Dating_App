@@ -1,28 +1,77 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { X } from "lucide-react";
+import { LoaderCircle, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { runCelebration } from "@/lib/celebrate";
 import { AuthRequiredError, createLetter, updateLetter } from "@/lib/client/api";
+import {
+  editorReturnPath,
+  saveLocalDraft,
+  type DraftScope,
+} from "@/lib/editor/local-draft";
 import { useEditorStore } from "@/lib/editor/store";
+import { isInAppBrowser } from "@/lib/in-app-browser";
 import { loginPath } from "@/lib/safe-redirect";
+import { authBrowser, callbackUrl } from "@/lib/supabase/browser";
 import { letterPayloadSchema } from "@/lib/validation";
+import { QuickReviewCard } from "./QuickReviewCard";
 import { SharePanel } from "./SharePanel";
 
+const noSubscribe = () => () => {};
+
+function useInAppBrowser() {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => isInAppBrowser(navigator.userAgent),
+    () => false,
+  );
+}
+
+function GoogleMark() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-4 shrink-0">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3a7.17 7.17 0 0 1-10.67-3.77H1.39v3.09A12 12 0 0 0 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.39 14.33a7.2 7.2 0 0 1 0-4.66V6.58H1.39a12 12 0 0 0 0 10.84l4-3.09Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.76 0 3.34.61 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.39 6.58l4 3.09A7.16 7.16 0 0 1 12 4.75Z"
+      />
+    </svg>
+  );
+}
+
 /** Nút Xuất bản kèm modal kết quả. Lần xuất bản sau cập nhật đúng thư cũ, giữ nguyên mã QR. */
-export function PublishDialog() {
+export function PublishDialog({ draftScope }: { draftScope?: DraftScope }) {
   const doc = useEditorStore((s) => s.doc);
   const published = useEditorStore((s) => s.published);
   const hideBackground = useEditorStore((s) => s.printHideBackground);
   const setPublished = useEditorStore((s) => s.setPublished);
   const markSaved = useEditorStore((s) => s.markSaved);
+  const inApp = useInAppBrowser();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [needsLogin, setNeedsLogin] = useState(false);
+
+  const returnPath = draftScope ? editorReturnPath(draftScope) : "/thiep-cua-toi";
+
+  function flushDraft() {
+    if (draftScope) saveLocalDraft(draftScope, useEditorStore.getState().doc);
+  }
 
   async function publish() {
     if (busy) return;
@@ -45,53 +94,121 @@ export function PublishDialog() {
       }
       markSaved(payload);
     } catch (cause) {
-      setNeedsLogin(cause instanceof AuthRequiredError);
-      setError(cause instanceof Error ? cause.message : "Xuất bản không được, hãy thử lại.");
+      if (cause instanceof AuthRequiredError) {
+        flushDraft();
+        setNeedsLogin(true);
+      } else {
+        setError(cause instanceof Error ? cause.message : "Xuất bản không được, hãy thử lại.");
+      }
     } finally {
       setBusy(false);
     }
   }
 
+  async function loginWithGoogle() {
+    if (googleBusy) return;
+    flushDraft();
+    setGoogleBusy(true);
+    setError(undefined);
+    try {
+      const { error: oauthError } = await authBrowser().auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: callbackUrl(returnPath),
+          queryParams: { prompt: "select_account" },
+        },
+      });
+      if (oauthError) {
+        setError("Chưa chuyển được sang Google, bạn hãy thử đăng nhập bằng email/tên đăng nhập.");
+        setGoogleBusy(false);
+      }
+    } catch {
+      setError("Chưa chuyển được sang Google, bạn hãy thử đăng nhập bằng email/tên đăng nhập.");
+      setGoogleBusy(false);
+    }
+  }
+
+  const title = busy
+    ? "Đang lưu lá thư..."
+    : needsLogin
+      ? "Đăng nhập để xuất bản thiệp"
+      : error
+        ? "Chưa lưu được"
+        : "Lá thư đã sẵn sàng";
+
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Button
-        type="button"
-        onClick={publish}
-        disabled={busy}
-      >
+      <Button type="button" onClick={publish} disabled={busy}>
         {published ? "Lưu thay đổi" : "Xuất bản"}
       </Button>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/40" />
         <Dialog.Popup className="anim-pop fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-background p-5 shadow-xl">
           <div className="flex items-start justify-between gap-4">
-            <Dialog.Title className="text-lg font-semibold">
-              {busy ? "Đang lưu lá thư..." : error ? "Chưa lưu được" : "Lá thư đã sẵn sàng"}
-            </Dialog.Title>
-            <Dialog.Close
-              render={<Button variant="ghost" size="icon" aria-label="Đóng" />}
-            >
+            <Dialog.Title className="text-lg font-semibold">{title}</Dialog.Title>
+            <Dialog.Close render={<Button variant="ghost" size="icon" aria-label="Đóng" />}>
               <X />
             </Dialog.Close>
           </div>
 
-          {error && (
+          {needsLogin && (
+            <div className="mt-3 space-y-4">
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Bản nháp của bạn đã được lưu tự động trên máy. Đăng nhập để tạo link gửi người
+                nhận, tải PDF in và xem câu trả lời của họ trong <strong>Thiệp của tôi</strong>.
+              </p>
+              {error && (
+                <p role="alert" className="text-sm text-destructive">
+                  {error}
+                </p>
+              )}
+              <div className="space-y-2">
+                {!inApp && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11 w-full gap-2.5 bg-card text-foreground hover:bg-accent"
+                    disabled={googleBusy}
+                    onClick={loginWithGoogle}
+                  >
+                    {googleBusy ? (
+                      <LoaderCircle
+                        aria-hidden
+                        className="size-4 animate-spin motion-reduce:animate-none"
+                      />
+                    ) : (
+                      <GoogleMark />
+                    )}
+                    {googleBusy ? "Đang chuyển tới Google..." : "Tiếp tục với Google"}
+                  </Button>
+                )}
+                <Link
+                  href={loginPath(returnPath)}
+                  onClick={flushDraft}
+                  className={buttonVariants({
+                    variant: inApp ? "default" : "ghost",
+                    className: "h-10 w-full",
+                  })}
+                >
+                  Đăng nhập bằng email / tên đăng nhập
+                </Link>
+              </div>
+              {inApp && (
+                <p className="text-xs text-muted-foreground">
+                  Trình duyệt nhúng (Zalo, Messenger, Threads) chặn đăng nhập Google; bạn có thể
+                  tạo tài khoản bằng tên đăng nhập ngay bên trên hoặc mở bằng Chrome/Safari.
+                </p>
+              )}
+            </div>
+          )}
+
+          {!needsLogin && error && (
             <div className="mt-3 space-y-3">
               <p role="alert" className="text-sm text-destructive">
                 {error}
               </p>
               <div className="flex flex-wrap gap-2">
-                {needsLogin ? (
-                  // Mở tab mới để không mất bản đang soạn; đăng nhập xong quay lại bấm Thử lại.
-                  <a
-                    href={loginPath("/thiep-cua-toi")}
-                    target="_blank"
-                    rel="noopener"
-                    className={buttonVariants({ variant: "outline" })}
-                  >
-                    Đăng nhập lại (mở tab mới)
-                  </a>
-                ) : error.includes("Thiệp của tôi") ? (
+                {error.includes("Thiệp của tôi") && (
                   <a
                     href="/thiep-cua-toi"
                     target="_blank"
@@ -100,7 +217,7 @@ export function PublishDialog() {
                   >
                     Mở Thiệp của tôi để xóa / sửa
                   </a>
-                ) : null}
+                )}
                 <Button type="button" onClick={publish}>
                   Thử lại
                 </Button>
@@ -108,7 +225,7 @@ export function PublishDialog() {
             </div>
           )}
 
-          {!busy && !error && published && (
+          {!busy && !needsLogin && !error && published && (
             <div className="mt-4 space-y-4">
               <SharePanel
                 slug={published.slug}
@@ -130,6 +247,7 @@ export function PublishDialog() {
                   Mở trang chi tiết thiệp
                 </Link>
               </div>
+              <QuickReviewCard defaultName={doc.web_config.senderName} />
             </div>
           )}
         </Dialog.Popup>

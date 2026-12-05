@@ -5,8 +5,9 @@ import { hasSessionCookie } from "@/lib/supabase/config";
 
 /**
  * 1. Làm mới phiên Supabase (Server Component không tự ghi được cookie).
- * 2. Chặn sớm trang bắt buộc đăng nhập, chuyển tới /dang-nhap?next=... (kiểm tra lạc quan).
- * Quyền thật nằm ở API: mọi route /api/me/* tự xác minh phiên với Supabase và lọc theo chủ.
+ * 2. Chặn sớm trang quản lý tài khoản bắt buộc đăng nhập, chuyển tới /dang-nhap?next=...
+ *    Trình thiết kế /editor mở tự do để người mới soạn thử; quyền thật nằm ở API
+ *    (/api/letters, /api/me/*, /api/upload*) tự xác minh phiên với Supabase.
  */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -45,5 +46,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/editor/:path*", "/thiep-cua-toi/:path*", "/doi-mat-khau"],
+  matcher: ["/thiep-cua-toi/:path*", "/doi-mat-khau"],
 };
